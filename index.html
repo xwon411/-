@@ -20,6 +20,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>농업생명과학대학 학생회 대여 관리</title>
+<!-- 저장된 로그인 정보가 있으면 처음부터 로그인 화면을 숨김 (자동 로그인 중 깜빡임 방지) -->
+<script>try{if(localStorage.getItem('cals_auth_rt')||sessionStorage.getItem('cals_auth_rt'))document.documentElement.classList.add('auth-pending');}catch(e){}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
@@ -93,6 +95,7 @@
 body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
 
 /* ══ 비밀번호 잠금 오버레이 ══ */
+html.auth-pending #pw-overlay{display:none}
 #pw-overlay{
   position:fixed;inset:0;background:var(--accent);z-index:9999;
   display:flex;align-items:center;justify-content:center;
@@ -508,6 +511,7 @@ button,input,select,textarea{font-family:var(--font)}
 .sidebar-clock{border-top:1px solid var(--border);color:var(--text-muted);opacity:1}
 .clock-notice-btn{margin-left:auto;background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--text-muted);display:flex}
 .clock-notice-btn:hover{background:var(--side-hover);color:var(--text)}
+.clock-logout-btn{margin-left:0}
 .sidebar-util-btn{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border);background:#fff;color:#4a4d47;min-width:0}
 .sidebar-util-btn:hover:not(:disabled){background:var(--side-hover);color:var(--text);border-color:var(--border)}
 .sidebar-util-btn:active:not(:disabled){background:#e8e7e1}
@@ -798,6 +802,7 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
     <span id="clock-time">--:--:--</span>
     <span id="offline-label" style="display:none;margin-left:auto;font-size:10px;background:#dc2626;color:white;padding:1px 6px;border-radius:10px;font-weight:700">오프라인</span>
     <button class="clock-notice-btn" onclick="openNoticeModal()" title="학생 페이지 안내 수정"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
+    <button class="clock-notice-btn clock-logout-btn" id="logout-btn" onclick="authLogout()" title="로그아웃" aria-label="로그아웃"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
   </div>
   <div style="padding:0 10px 4px;display:flex;gap:6px">
     <button id="undo-btn" class="sidebar-util-btn" onclick="undoAction()" disabled>
@@ -805,9 +810,8 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
     <button id="redo-btn" class="sidebar-util-btn" onclick="redoAction()" disabled>
 <span>앞으로</span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   </div>
-  <div style="padding:0 10px 12px;display:flex;flex-direction:column;gap:6px">
+  <div style="padding:0 10px 12px">
     <button id="refresh-btn" class="sidebar-util-btn" style="width:100%" onclick="refreshData()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>새로고침</span></button>
-    <button id="logout-btn" class="sidebar-util-btn" style="width:100%" onclick="authLogout()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>로그아웃</span></button>
   </div>
 </aside>
 <main class="main">
@@ -1756,6 +1760,7 @@ async function ensureAuth(){
 function onAuthLost(){
   if(_idToken)_idToken=null;
   _clearAuthStore();
+  document.documentElement.classList.remove('auth-pending');
   const ov=document.getElementById('pw-overlay');
   if(ov)ov.style.display='flex';
   if(!_authLostShown){
@@ -4359,6 +4364,7 @@ function authLogout(){
     if(await authRefresh()){await enterApp();return;}
     _clearAuthStore();
   }
+  document.documentElement.classList.remove('auth-pending');
   document.getElementById('pw-input')?.focus();
 })();
 
