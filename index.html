@@ -124,6 +124,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   font-family:var(--font);transition:background .15s;}
 .pw-btn:hover{background:var(--accent-light);}
 .pw-hint{font-size:10px;color:var(--text-light);margin-top:14px;}
+.pw-input-email{text-align:left;padding-right:14px;}
+.pw-keep{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;
+  color:var(--text-muted);margin:-2px 0 10px;cursor:pointer;user-select:none;}
+.pw-keep input{width:14px;height:14px;accent-color:var(--accent);cursor:pointer;}
+.pw-btn:disabled{opacity:.6;cursor:default;}
 .layout{display:flex;min-height:100vh;}
 .sidebar{width:220px;background:var(--accent);color:white;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;border-right:1px solid rgba(0,0,0,.15);}
 .sidebar-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.12);}
@@ -790,16 +795,23 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
     <div class="pw-sub">농업생명과학대학 학생회 대여 관리 시스템</div>
     <hr class="pw-divider">
     <div class="pw-input-wrap">
+      <input class="pw-input pw-input-email" type="email" id="login-email"
+        placeholder="관리자 이메일"
+        autocomplete="username" spellcheck="false" autocapitalize="none"
+        onkeydown="if(event.key==='Enter')checkPw()">
+    </div>
+    <div class="pw-input-wrap">
       <input class="pw-input" type="password" id="pw-input"
-        placeholder="비밀번호 입력"
+        placeholder="비밀번호"
         onkeydown="if(event.key==='Enter')checkPw()"
         autocomplete="current-password">
       <button class="pw-toggle" onclick="togglePwVis()" id="pw-toggle-btn" aria-label="비밀번호 보기"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
+    <label class="pw-keep" for="login-keep"><input type="checkbox" id="login-keep" checked> 이 기기에서 로그인 유지 <span style="opacity:.7">(공용 기기에서는 끄세요)</span></label>
     <div class="pw-err" id="pw-err"></div>
-    <button class="pw-btn" onclick="checkPw()">로그인</button>
+    <button class="pw-btn" id="login-btn" onclick="checkPw()">로그인</button>
     <hr class="pw-divider" style="margin-top:20px;margin-bottom:12px;">
-    <div class="pw-hint">비밀번호를 모르는 경우 학생회 관리자에게 문의하세요</div>
+    <div class="pw-hint">관리자 계정은 학생회에서 발급합니다</div>
   </div>
 </div>
 
@@ -832,8 +844,9 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
     <button id="redo-btn" class="sidebar-util-btn" onclick="redoAction()" disabled>
 <span>앞으로</span><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   </div>
-  <div style="padding:0 10px 12px">
+  <div style="padding:0 10px 12px;display:flex;flex-direction:column;gap:6px">
     <button id="refresh-btn" class="sidebar-util-btn" style="width:100%" onclick="refreshData()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg><span>새로고침</span></button>
+    <button id="logout-btn" class="sidebar-util-btn" style="width:100%" onclick="authLogout()"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>로그아웃</span></button>
   </div>
 </aside>
 <main class="main">
@@ -1436,6 +1449,7 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
 <div class="mobile-undo-btns">
   <button class="mob-util-btn" onclick="openNoticeModal()" title="학생 페이지 안내 수정" aria-label="학생 페이지 안내 수정"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button>
   <button class="mob-util-btn" id="mob-refresh-btn" onclick="refreshData()" title="새로고침" aria-label="새로고침"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+  <button class="mob-util-btn" id="mob-logout-btn" onclick="authLogout()" title="로그아웃" aria-label="로그아웃"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button>
   <button class="mob-undo-btn" id="mob-undo-btn" onclick="undoAction()" disabled aria-label="되돌리기"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
   <button class="mob-undo-btn" id="mob-redo-btn" onclick="redoAction()" disabled aria-label="앞으로"><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
 </div>
@@ -1708,17 +1722,119 @@ function escJs(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g
 
 // ══ FIREBASE ══
 const FB='https://cals-rental-default-rtdb.firebaseio.com';
+// Firebase 웹 API 키 — Firebase 콘솔 → 프로젝트 설정(⚙) → 일반 → 내 앱(웹) → SDK 설정 및 구성 → apiKey
+// (웹 앱에서 공개되는 값입니다. 다른 비밀 키를 대신하지 않습니다.)
+const FIREBASE_API_KEY='AIzaSyBMkVraCmIsjo2FLvfXiDQNsu_SdzKYf-s';
+
 function fbKey(type,num){return `${type}_${String(num).replace(/[\.\#\$\/\[\]]/g,'_')}`;}
+
+// ══ 관리자 인증 (Firebase Authentication · 이메일/비밀번호) ══
+// 코드에 평문 비밀번호를 두지 않고, Firebase Auth 로그인으로 받은 ID 토큰을
+// 모든 DB 요청의 ?auth= 파라미터에 실어 보냅니다. (DB 규칙: auth != null)
+const AUTH_SIGNIN_URL='https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=';
+const AUTH_REFRESH_URL='https://securetoken.googleapis.com/v1/token?key=';
+const RT_STORE_KEY='cals_auth_rt';       // 로그인 유지용 refresh token
+const EMAIL_STORE_KEY='cals_auth_email'; // 다음 로그인 때 이메일 자동 채움
+
+let _idToken=null,_idTokenExp=0,_refreshToken=null,_refreshTimer=null,_authRefreshing=false,_authLostShown=false;
+
+function _storedRefresh(){
+  try{return localStorage.getItem(RT_STORE_KEY)||sessionStorage.getItem(RT_STORE_KEY)||null;}catch(e){return null;}
+}
+function _storeRefresh(rt,persist){
+  try{
+    localStorage.removeItem(RT_STORE_KEY);sessionStorage.removeItem(RT_STORE_KEY);
+    if(rt)(persist?localStorage:sessionStorage).setItem(RT_STORE_KEY,rt);
+  }catch(e){}
+}
+function _clearAuthStore(){
+  try{localStorage.removeItem(RT_STORE_KEY);sessionStorage.removeItem(RT_STORE_KEY);}catch(e){}
+}
+function _setToken(idToken,refreshToken,expiresIn){
+  _idToken=idToken||null;
+  if(refreshToken)_refreshToken=refreshToken;
+  _idTokenExp=Date.now()+Math.max(60,(Number(expiresIn)||3600)-300)*1000; // 만료 5분 전에 미리 갱신
+  _authLostShown=false;
+  clearTimeout(_refreshTimer);
+  _refreshTimer=setTimeout(()=>{authRefresh().then(ok=>{if(!ok)onAuthLost();});},Math.max(30000,_idTokenExp-Date.now()));
+}
+// 이메일/비밀번호로 로그인 → ID 토큰 + refresh 토큰
+async function authSignIn(email,password){
+  const r=await fetch(AUTH_SIGNIN_URL+encodeURIComponent(FIREBASE_API_KEY),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email,password,returnSecureToken:true})});
+  let d={};try{d=await r.json();}catch(e){}
+  if(!r.ok){
+    const raw=(d&&d.error&&d.error.message)?String(d.error.message):('HTTP '+r.status);
+    // 'API key not valid…' 처럼 긴 문장으로 오는 오류는 짧은 코드로 정리
+    const code=/api key/i.test(raw)?'API_KEY_INVALID':raw;
+    const err=new Error(raw);err.code=code;throw err;
+  }
+  _setToken(d.idToken,d.refreshToken,d.expiresIn);
+  return true;
+}
+// refresh 토큰으로 ID 토큰 갱신 (페이지 새로고침·세션 유지)
+async function authRefresh(){
+  if(!_refreshToken||_authRefreshing)return false;
+  _authRefreshing=true;
+  try{
+    const r=await fetch(AUTH_REFRESH_URL+encodeURIComponent(FIREBASE_API_KEY),{
+      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(_refreshToken)});
+    let d={};try{d=await r.json();}catch(e){}
+    if(!r.ok||!d.id_token)return false;
+    _setToken(d.id_token,d.refresh_token||_refreshToken,d.expires_in);
+    return true;
+  }catch(e){return false;}finally{_authRefreshing=false;}
+}
+async function ensureAuth(){
+  if(_idToken&&Date.now()<_idTokenExp)return true;
+  return await authRefresh();
+}
+// 로그인 화면으로 되돌리기 (토큰 만료·무효)
+function onAuthLost(){
+  if(_idToken)_idToken=null;
+  _clearAuthStore();
+  const ov=document.getElementById('pw-overlay');
+  if(ov)ov.style.display='flex';
+  if(!_authLostShown){
+    _authLostShown=true;
+    const errEl=document.getElementById('pw-err');
+    if(errEl)errEl.textContent='로그인이 만료되었습니다. 다시 로그인해주세요';
+    const em=document.getElementById('login-email');
+    if(em&&!em.value)em.value=localStorage.getItem(EMAIL_STORE_KEY)||'';
+    document.getElementById('pw-input')?.focus();
+  }
+}
+// 모든 DB 요청 URL에 인증 토큰을 붙임
+function fbUrl(path,params){
+  const parts=[];
+  if(params)parts.push(params);
+  if(_idToken)parts.push('auth='+encodeURIComponent(_idToken));
+  return `${FB}${path}.json${parts.length?'?'+parts.join('&'):''}`;
+}
+// 인증 토큰을 붙여 요청. 401이면 토큰을 한 번 갱신해 재시도.
+// (규칙에서 권한이 거부된 경우까지 로그아웃시키지 않도록 본문을 구분)
+async function fbFetch(path,opts={},params=''){
+  if(!await ensureAuth()){onAuthLost();throw new Error('AUTH_REQUIRED');}
+  let r=await fetch(fbUrl(path,params),opts);
+  if(r.status===401&&await authRefresh())r=await fetch(fbUrl(path,params),opts);
+  if(r.status===401||r.status===403){
+    const t=await r.clone().text().catch(()=>'');
+    if(!/permission denied/i.test(t)){onAuthLost();throw new Error('HTTP '+r.status);}
+  }
+  return r;
+}
 
 // 데이터가 비어 있으면 null, 네트워크/서버 오류면 throw
 // (오류를 null로 삼키면 '데이터 없음'으로 오인해 기본값으로 덮어쓰는 사고가 남)
 async function fbGet(path){
-  const r=await fetch(`${FB}${path}.json`);
+  const r=await fbFetch(path);
   if(!r.ok) throw new Error(`HTTP ${r.status}`);
   const d=await r.json();return d||null;
 }
 function fbPut(path,data){
-  return fetch(`${FB}${path}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  return fbFetch(path,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
     .then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);dot(true);return r;}).catch(e=>{dot(false);throw e;});
 }
 // ── 묶음 저장: 여러 경로를 Firebase에 '한 번에' 저장 (전부 성공하거나 전부 실패) ──
@@ -1730,10 +1846,10 @@ function fbCommit(ops){
   const body={};
   for(const [path,val] of ops)body[path.replace(/^\//,'')]=val===undefined?null:val;
   if(!Object.keys(body).length)return Promise.resolve();
-  return fetch(`${FB}/.json`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  return fbFetch('/',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     .then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);dot(true);return r;}).catch(e=>{dot(false);throw e;});
 }
-function fbDel(path){return fetch(`${FB}${path}.json`,{method:'DELETE'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);dot(true);return r;}).catch(e=>{dot(false);throw e;});}
+function fbDel(path){return fbFetch(path,{method:'DELETE'}).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);dot(true);return r;}).catch(e=>{dot(false);throw e;});}
 function dot(ok){
   const el=document.getElementById('sync-dot');if(!el)return;
   el.style.background=ok?'#16a34a':'#dc2626';
@@ -1808,6 +1924,7 @@ async function init(){
     // 우산 7일 자동 미납 처리
     await autoUnpaidUmbrella();
     renderAll();setInterval(tick,1000);tick();
+    publishPublicState(true); // 학생 페이지용 공개 요약 최초 1회 정렬
     updateOnlineStatus();
     // 1시간마다 자동 미납 체크
     setInterval(autoUnpaidUmbrella,1000*60*60);
@@ -1861,13 +1978,49 @@ async function autoUnpaidUmbrella(){
     }
   }finally{_autoBusy=false;}
 }
-function renderAll(){updateStats();renderRecent();renderRentals();renderInventory();renderUnpaid();renderBlacklist();}
+function renderAll(){updateStats();renderRecent();renderRentals();renderInventory();renderUnpaid();renderBlacklist();schedulePublishPublicState();}
 function _activePage(){const p=document.querySelector('.page.active');return p?p.id.replace('page-',''):''}
-function renderAfterRental(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();}
-function renderAfterStatus(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();if(pg==='unpaid')renderUnpaid();if(pg==='blacklist')renderBlacklist();}
-function renderAfterInvCond(){updateStats();renderInventory();const pg=_activePage();if(pg==='unpaid')renderUnpaid();if(pg==='rentals')renderRentals();}
-function renderAfterEdit(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();}
-function renderAfterPay(){updateStats();renderRecent();renderBlacklist();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='unpaid')renderUnpaid();}
+function renderAfterRental(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();schedulePublishPublicState();}
+function renderAfterStatus(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();if(pg==='unpaid')renderUnpaid();if(pg==='blacklist')renderBlacklist();schedulePublishPublicState();}
+function renderAfterInvCond(){updateStats();renderInventory();const pg=_activePage();if(pg==='unpaid')renderUnpaid();if(pg==='rentals')renderRentals();schedulePublishPublicState();}
+function renderAfterEdit(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();schedulePublishPublicState();}
+function renderAfterPay(){updateStats();renderRecent();renderBlacklist();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='unpaid')renderUnpaid();schedulePublishPublicState();}
+
+// ── 학생 페이지용 공개 상태 요약 (/publicState) ──
+// 학생 페이지(public.html)가 개인 대여 명단(/rentals)을 받지 않고도 물품별 가용 수량을
+// 정확히 표시할 수 있도록, '물품키 → 상태(available·renting·broken·lost…)'만 공개 경로에 저장합니다.
+// 값은 물품 상태일 뿐 이름·전화번호 같은 개인정보가 아닙니다.
+let _pubState=null,_pubTimer=null,_pubBusy=false;
+function buildPublicState(){
+  const latest=buildLatestRentalIndex();
+  const out={};
+  Object.keys(ITEM_NUMBERS).forEach(t=>{
+    (ITEM_NUMBERS[t]||[]).forEach(n=>{out[fbKey(t,n)]=getItemState(t,n,rentals,itemStatus,latest);});
+  });
+  return out;
+}
+function schedulePublishPublicState(){
+  clearTimeout(_pubTimer);
+  _pubTimer=setTimeout(()=>{publishPublicState();},1200);
+}
+async function publishPublicState(force){
+  if(!_idToken)return;
+  if(_pubBusy){schedulePublishPublicState();return;}
+  _pubBusy=true;
+  try{
+    let next;
+    try{next=buildPublicState();}catch(e){return;}
+    const prev=_pubState||{};
+    const ops=[];
+    Object.keys(next).forEach(k=>{if(force||prev[k]!==next[k])ops.push(opPut('/publicState/'+k,next[k]));});
+    Object.keys(prev).forEach(k=>{if(!(k in next))ops.push(opDel('/publicState/'+k));});
+    if(!ops.length){_pubState=next;return;}
+    await fbCommit(ops);
+    _pubState=next;
+  }catch(e){
+    console.error('공개 상태 요약 저장 실패',e); // 관리자 작업은 계속 진행 (다음 저장 때 다시 시도)
+  }finally{_pubBusy=false;}
+}
 // 서버에서 최신 데이터 다시 불러오기 (새로고침 버튼 / 자동 새로고침 공용)
 let _lastLoadAt=Date.now(),_lastUserActAt=0,_refreshBusy=false;
 ['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{_lastUserActAt=Date.now();},true));
@@ -1978,18 +2131,18 @@ async function prefetchLock(type,num){
   if(!type||!num)return;
   const key=fbKey(type,num);
   try{
-    const r=await fetch(`${FB}/itemLock/${key}.json`,{headers:{'X-Firebase-ETag':'true'}});
+    const r=await fbFetch(`/itemLock/${key}`,{headers:{'X-Firebase-ETag':'true'}});
     const etag=r.ok?r.headers.get('ETag'):null;
     if(etag)_lockPre={key,etag,at:Date.now()};
   }catch(e){}
 }
 async function claimItem(type,num){
   const key=fbKey(type,num);
-  const url=`${FB}/itemLock/${key}.json`;
+  const lockPath=`/itemLock/${key}`;
   const getEtag=async()=>{
-    try{const r=await fetch(url,{headers:{'X-Firebase-ETag':'true'}});return r.ok?r.headers.get('ETag'):null;}catch(e){return null;}
+    try{const r=await fbFetch(lockPath,{headers:{'X-Firebase-ETag':'true'}});return r.ok?r.headers.get('ETag'):null;}catch(e){return null;}
   };
-  const tryPut=etag=>fetch(url,{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},
+  const tryPut=etag=>fbFetch(lockPath,{method:'PUT',headers:{'Content-Type':'application/json','if-match':etag},
     body:JSON.stringify(Date.now()+'_'+Math.random().toString(36).slice(2,8))});
   // 2분 안에 미리 받아 둔 잠금 정보가 있으면 그대로 사용
   const pre=(_lockPre&&_lockPre.key===key&&Date.now()-_lockPre.at<120000)?_lockPre.etag:null;
@@ -2018,7 +2171,7 @@ async function claimItem(type,num){
 let _qMode=null; // 'query' | 'full'
 async function fbQuery(path,field,val){
   const q=`orderBy=${encodeURIComponent(JSON.stringify(field))}&equalTo=${encodeURIComponent(JSON.stringify(val))}`;
-  const r=await fetch(`${FB}${path}.json?${q}`);
+  const r=await fbFetch(path,null,q);
   if(r.status===400){const e=new Error('noindex');e.noIndex=true;throw e;}
   if(!r.ok)throw new Error(`HTTP ${r.status}`);
   return (await r.json())||{};
@@ -4166,24 +4319,53 @@ async function saveNotice(){
   }
 }
 
-// ══ 비밀번호 인증 ══
-// ⚠️ 비밀번호를 변경하려면 아래 ADMIN_PW 값을 수정하세요
-const ADMIN_PW = 'cals2026';
+// ══ 관리자 로그인 (Firebase Authentication) ══
+// 비밀번호는 코드에 저장하지 않습니다. Firebase 콘솔 > Authentication > Users 에서 만든
+// 관리자 계정으로 로그인하면 ID 토큰을 받아 DB 요청에 사용합니다.
+const AUTH_ERR_MSG={
+  EMAIL_NOT_FOUND:'등록되지 않은 이메일입니다',
+  INVALID_PASSWORD:'비밀번호가 올바르지 않습니다',
+  INVALID_LOGIN_CREDENTIALS:'이메일 또는 비밀번호가 올바르지 않습니다',
+  INVALID_EMAIL:'이메일 형식이 올바르지 않습니다',
+  MISSING_PASSWORD:'비밀번호를 입력해주세요',
+  USER_DISABLED:'사용이 중지된 계정입니다',
+  TOO_MANY_ATTEMPTS_TRY_LATER:'시도가 너무 많습니다. 잠시 후 다시 시도해주세요',
+  OPERATION_NOT_ALLOWED:'이메일/비밀번호 로그인이 아직 사용 설정되지 않았습니다 (Firebase 콘솔 → Authentication)',
+  API_KEY_INVALID:'Firebase API 키가 올바르지 않습니다 (관리자에게 문의)',
+  API_KEY_NOT_VALID:'Firebase API 키가 올바르지 않습니다 (관리자에게 문의)'
+};
+function _markErrEl(el){
+  if(!el)return;
+  el.classList.add('err');
+  setTimeout(()=>el.classList.remove('err'),400);
+}
 
-function checkPw(){
+async function checkPw(){
+  const emailEl=document.getElementById('login-email');
   const input=document.getElementById('pw-input');
   const errEl=document.getElementById('pw-err');
-  const val=input.value;
-  if(val===ADMIN_PW){
-    sessionStorage.setItem('cals_auth','1');
-    document.getElementById('pw-overlay').style.display='none';
+  const btn=document.getElementById('login-btn');
+  const email=(emailEl&&emailEl.value||'').trim();
+  const pw=input.value;
+  errEl.textContent='';
+  if(!email){errEl.textContent='관리자 이메일을 입력해주세요';_markErrEl(emailEl);emailEl&&emailEl.focus();return;}
+  if(!pw){errEl.textContent='비밀번호를 입력해주세요';_markErrEl(input);input.focus();return;}
+  if(!FIREBASE_API_KEY){errEl.textContent='Firebase API 키가 설정되지 않았습니다. 관리자에게 문의하세요';return;}
+  btn.disabled=true;btn.textContent='로그인 중...';
+  try{
+    await authSignIn(email,pw);
+    try{localStorage.setItem(EMAIL_STORE_KEY,email);}catch(e){}
+    _storeRefresh(_refreshToken,document.getElementById('login-keep')?.checked!==false);
     errEl.textContent='';
-  } else {
-    input.classList.add('err');
-    errEl.textContent='비밀번호가 올바르지 않습니다';
+    await enterApp();
+  }catch(e){
+    const code=e.code||'';
+    errEl.textContent=AUTH_ERR_MSG[code]||(code?`로그인에 실패했습니다 (${code})`:'로그인에 실패했습니다. 네트워크를 확인해주세요');
     input.value='';
-    setTimeout(()=>input.classList.remove('err'),400);
+    _markErrEl(input);
     input.focus();
+  }finally{
+    btn.disabled=false;btn.textContent='로그인';
   }
 }
 
@@ -4194,18 +4376,38 @@ function togglePwVis(){
   else{input.type='password';btn.innerHTML=ICO.eye;}
 }
 
-// 이미 인증된 세션이면 바로 진입
-(function(){
-  if(sessionStorage.getItem('cals_auth')==='1'){
-    document.addEventListener('DOMContentLoaded',()=>{
-      const ov=document.getElementById('pw-overlay');
-      if(ov)ov.style.display='none';
-    });
-  } else {
-    document.addEventListener('DOMContentLoaded',()=>{
-      document.getElementById('pw-input')?.focus();
-    });
+// 로그인에 성공하면 한 번만 앱 초기화
+let _appStarted=false;
+async function enterApp(){
+  const ov=document.getElementById('pw-overlay');
+  if(ov)ov.style.display='none';
+  const pwEl=document.getElementById('pw-input');if(pwEl)pwEl.value='';
+  if(_appStarted)return;
+  _appStarted=true;
+  await init();
+}
+
+// 로그아웃: 저장된 토큰 삭제 후 새로고침 (메모리에 올라온 대여 명단도 함께 사라짐)
+function authLogout(){
+  _idToken=null;_refreshToken=null;_idTokenExp=0;
+  clearTimeout(_refreshTimer);
+  _clearAuthStore();
+  try{location.reload();}catch(e){}
+}
+
+// 이미 로그인한 적이 있으면 refresh 토큰으로 조용히 다시 로그인 (세션 유지)
+(async function bootAuth(){
+  const em=document.getElementById('login-email');
+  let savedEmail='';
+  try{savedEmail=localStorage.getItem(EMAIL_STORE_KEY)||'';}catch(e){}
+  if(em&&!em.value)em.value=savedEmail;
+  const rt=_storedRefresh();
+  if(rt&&FIREBASE_API_KEY){
+    _refreshToken=rt;
+    if(await authRefresh()){await enterApp();return;}
+    _clearAuthStore();
   }
+  document.getElementById('pw-input')?.focus();
 })();
 
 // ══ 의약품 관리 ══
@@ -4981,7 +5183,7 @@ async function clearMedLog(){
     toast('삭제 실패 — 네트워크를 확인해주세요','err');
   }
 }
-init();
+// init()은 로그인 성공 후 enterApp()에서 호출됩니다
 
 </script>
 
