@@ -67,7 +67,6 @@ main{flex:1;padding-block:12px 40px;max-width:960px;margin:0 auto;width:100%}
 .thumb svg{width:44px;height:44px}
 .thumb .lock-txt{font-size:12px;font-weight:600}
 .tag-no{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;color:var(--text);background:var(--surface);border:1px solid var(--border);padding:2px 7px;border-radius:6px}
-.photo-note{position:absolute;right:8px;bottom:8px;font-size:11px;font-weight:600;color:#fff;background:rgba(27,29,26,.55);padding:2px 7px;border-radius:5px}
 .ic-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .ic-name{font-size:15px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
 .meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
@@ -129,34 +128,10 @@ footer{text-align:center;padding-block:16px;font-size:12px;color:var(--text-mute
 <footer class="gut">농업생명과학대학 학생회 · 분실물 현황은 관리대장과 함께 갱신됩니다</footer>
 
 <script>
-// 관리대장 시트의 '공개용 현황' 탭을 웹에 게시(CSV)한 주소. 비어 있으면 예시 목록을 보여줍니다.
+// 관리대장 시트의 '공개용 현황' 탭을 웹에 게시(CSV)한 주소.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQY4YjigFonH4YU82pKOIERfz8JHPpAUTzfdnDqc8DTDNiFNLDqeWQYnNoiqs2wynlsj_F4ROQ-nh7z/pub?gid=1&single=true&output=csv";
 const KEEP_DAYS = null; // 보관 기간. null이면 무제한(D-day 표시 없음)
 const isValuable = (it) => it.feat === "문의 시 확인";
-
-const SAMPLE = [
-  ["L-008","2026-11-11","200동 U-Space","무선이어폰 케이스","전자기기","문의 시 확인","sample:earbuds"],
-  ["L-007","2026-11-10","200동 1층 CU 앞","남색 장우산","우산","손잡이에 노란 스티커","sample:umbrella"],
-  ["L-006","2026-11-10","201동 101호","일반화학 교재","도서","2판, 앞장에 이름 없음","sample:book"],
-  ["L-005","2026-11-07","200동 2층 더벤티 앞","카드지갑","지갑·카드","문의 시 확인","sample:wallet"],
-  ["L-004","2026-11-06","75동 강의실","회색 후드집업","의류","M 사이즈","sample:hoodie"],
-  ["L-003","2026-11-05","200동 8층 복도","공학용 계산기","전자기기","문의 시 확인","sample:calculator"],
-  ["L-002","2026-11-04","200동 U-Space","투명 필통","필기구·문구","샤프 2개, 지우개","sample:pencilcase"],
-  ["L-001","2026-11-03","200동 1층 로비","검은색 에코백","가방","농생대 로고 프린트","sample:ecobag"]
-];
-
-// 시안용 예시 사진 (직접 그린 일러스트). 실제 운영에서는 관리대장의 사진 링크가 쓰입니다.
-const scene = (c1, c2, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-opacity=".28"/></filter></defs><rect width="400" height="300" fill="url(#g)"/>${body}</svg>`;
-const SAMPLE_PHOTOS = {
-  earbuds: scene("#d6d9dc", "#bfc4c9", `<g filter="url(#s)" transform="translate(200 152) rotate(-8)"><rect x="-78" y="-62" width="156" height="124" rx="40" fill="#fbfbfa"/><path d="M-78,-18 H78" stroke="#d9d9d6" stroke-width="2"/><circle cx="0" cy="4" r="3" fill="#7fc97f"/><circle cx="44" cy="30" r="13" fill="#f4a7b9"/><circle cx="44" cy="30" r="6" fill="#ffffff" fill-opacity=".7"/></g>`),
-  wallet: scene("#ddd6ca", "#c6bba8", `<g filter="url(#s)" transform="translate(200 150) rotate(5)"><rect x="-105" y="-68" width="210" height="136" rx="10" fill="#2a211c"/><rect x="-92" y="-60" width="184" height="20" rx="3" fill="#b9d3ea"/><rect x="-105" y="-46" width="210" height="114" rx="10" fill="#33291f"/><path d="M-92,-30 H92" stroke="#4a3c30" stroke-width="2"/><path d="M-105,20 H105" stroke="#2a211c" stroke-width="2" opacity=".7"/></g>`),
-  calculator: scene("#dcdcd6", "#c3c4bc", `<g filter="url(#s)" transform="translate(200 150) rotate(-6)"><rect x="-72" y="-118" width="144" height="236" rx="14" fill="#30343a"/><rect x="-56" y="-100" width="112" height="44" rx="4" fill="#b9c6a8"/><text x="46" y="-68" text-anchor="end" font-family="Courier New,monospace" font-size="20" fill="#2d3326">3.1416</text>${[0,1,2,3,4,5].map(r=>[0,1,2,3].map(c=>`<rect x="${-56+c*29}" y="${-42+r*26}" width="22" height="17" rx="4" fill="${r===0?'#5b6470':(c===3?'#c96a2b':'#e9e9e6')}"/>`).join('')).join('')}</g>`),
-  umbrella: scene("#ddd6ca", "#c7bca9", `<g filter="url(#s)" transform="translate(195 150) rotate(-22)"><line x1="-168" y1="0" x2="-140" y2="0" stroke="#555" stroke-width="3" stroke-linecap="round"/><path d="M-142,0 L70,-17 Q86,0 70,17 Z" fill="#1f2d55"/><path d="M-142,0 L72,-7" stroke="#2e4074" stroke-width="2"/><path d="M-142,0 L72,8" stroke="#141d3a" stroke-width="2"/><rect x="-12" y="-11" width="10" height="22" rx="2" fill="#141d3a"/><rect x="70" y="-3" width="40" height="6" fill="#3b3b3b"/><path d="M110,0 h10 a19 19 0 0 1 0 38 h-8" fill="none" stroke="#5a3a22" stroke-width="10" stroke-linecap="round"/><circle cx="116" cy="0" r="5" fill="#f2c230"/></g>`),
-  book: scene("#dcdcd6", "#c4c5bd", `<g filter="url(#s)" transform="translate(200 150) rotate(6)"><rect x="-93" y="-117" width="190" height="236" rx="4" fill="#f4f1e8"/><rect x="-100" y="-122" width="190" height="236" rx="4" fill="#1d6f72"/><rect x="-100" y="-122" width="14" height="236" fill="#165a5d"/><text x="2" y="-66" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" fill="#ffffff">GENERAL</text><text x="2" y="-41" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="21" fill="#ffffff">CHEMISTRY</text><text x="2" y="-20" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" fill="#cfe7e6">2nd Edition</text><polygon points="2,12 28,27 28,57 2,72 -24,57 -24,27" fill="none" stroke="#f2c230" stroke-width="3"/><circle cx="2" cy="42" r="12" fill="none" stroke="#f2c230" stroke-width="2"/></g>`),
-  hoodie: scene("#d9d3c7", "#c3b9a8", `<g filter="url(#s)" transform="translate(200 160)"><path d="M-62,-92 Q0,-150 62,-92 Z" fill="#7c8084"/><rect x="-110" y="-95" width="220" height="190" rx="18" fill="#8d9195"/><path d="M-46,-95 Q0,-122 46,-95" fill="#696d71"/><line x1="0" y1="-95" x2="0" y2="95" stroke="#5f6367" stroke-width="4"/><line x1="0" y1="-95" x2="0" y2="95" stroke="#c3c7ca" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M-16,-92 q-5,40 -2,72" stroke="#ececec" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M16,-92 q5,40 2,72" stroke="#ececec" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-78,22 L-12,22 L-12,78" fill="none" stroke="#787c80" stroke-width="2.5"/><path d="M78,22 L12,22 L12,78" fill="none" stroke="#787c80" stroke-width="2.5"/><line x1="-110" y1="-18" x2="110" y2="-18" stroke="#7d8186" stroke-width="2" opacity=".6"/></g>`),
-  pencilcase: scene("#d3d9de", "#b9c2ca", `<g filter="url(#s)" transform="translate(200 150) rotate(-4)"><rect x="-140" y="-55" width="280" height="110" rx="26" fill="#ffffff" fill-opacity=".35" stroke="#ffffff" stroke-opacity=".9" stroke-width="2"/><rect x="-110" y="-30" width="190" height="10" rx="3" fill="#2f4a8a"/><path d="M80,-30 l18,5 l-18,5 z" fill="#c9c9c9"/><rect x="-104" y="-12" width="180" height="10" rx="3" fill="#d24b3c"/><path d="M76,-12 l18,5 l-18,5 z" fill="#c9c9c9"/><rect x="-100" y="12" width="70" height="26" rx="3" fill="#fafafa"/><rect x="-80" y="12" width="34" height="26" fill="#2d6bc4"/><rect x="-10" y="20" width="130" height="8" rx="3" fill="#222222"/><rect x="-140" y="-55" width="280" height="110" rx="26" fill="#ffffff" fill-opacity=".2"/><line x1="-118" y1="-55" x2="118" y2="-55" stroke="#8a8a8a" stroke-width="4" stroke-dasharray="2 2"/><rect x="108" y="-62" width="16" height="14" rx="3" fill="#777777"/></g>`),
-  ecobag: scene("#e0dbd2", "#cbc2b2", `<g filter="url(#s)" transform="translate(200 168)"><path d="M-50,-92 v-28 a50 38 0 0 1 100 0 v28" fill="none" stroke="#1e1e1e" stroke-width="12"/><rect x="-110" y="-95" width="220" height="212" rx="6" fill="#232323"/><path d="M0,-40 C30,-40 40,-10 0,22 C-40,-10 -30,-40 0,-40 Z" fill="none" stroke="#f2f2f2" stroke-width="3"/><line x1="0" y1="-34" x2="0" y2="20" stroke="#f2f2f2" stroke-width="2"/><text x="0" y="58" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="22" letter-spacing="3" fill="#f2f2f2">CALS</text></g>`)
-};
 
 const svg = (paths) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const ICONS = {
@@ -196,10 +171,6 @@ function parseCSV(text) {
 const toItem = ([no, date, place, name, cat, feat, photo]) => ({ no, date, place, name, cat: ICONS[cat] ? cat : "기타", feat, photo: photo || "" });
 
 function photoSrc(link) {
-  if (link.startsWith("sample:")) {
-    const s = SAMPLE_PHOTOS[link.slice(7)];
-    return s ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s) : "";
-  }
   const m = link.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);
   if (m && link.includes("drive.google")) return "https://drive.google.com/thumbnail?id=" + (m[1] || m[2]) + "&sz=w800";
   return /^https?:\/\//.test(link) ? link : "";
@@ -228,7 +199,7 @@ function cardHTML(it) {
   }
   const badge = `<div class="ic-badge ${warn ? "few" : "avail"}">보관 중${dtxt}</div>`;
   const thumb = src
-    ? `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy">${it.photo.startsWith("sample:") ? '<span class="photo-note">예시 사진</span>' : ""}`
+    ? `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy">`
     : `${svg(icon)}`;
   return `<div class="item-card">
     <div class="thumb ${src ? "" : cls}">${thumb}</div>
@@ -281,8 +252,8 @@ async function loadData() {
       return;
     }
   }
-  state.items = SAMPLE.map(toItem);
-  render(); stamp(true);
+  state.items = [];
+  render(); stamp(false);
 }
 
 $("chips").addEventListener("click", (e) => {

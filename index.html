@@ -156,15 +156,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .btn-sm{padding:5px 9px;font-size:11px;border-radius:5px;}
 .btn-danger{background:var(--btn-danger-bg);color:var(--btn-danger-cl);border:1px solid var(--btn-danger-bd);}
 .btn-green{background:var(--btn-green-bg);color:var(--btn-green-cl);border:1px solid var(--btn-green-bd);}
-.btn-orange{background:var(--btn-orange-bg);color:var(--btn-orange-cl);border:1px solid var(--btn-orange-bd);}
-.btn-purple{background:var(--btn-purple-bg);color:var(--btn-purple-cl);border:1px solid var(--btn-purple-bd);}
-.stats-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px;}
-.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;position:relative;overflow:hidden;}
-.stat-card::after{content:attr(data-icon);position:absolute;bottom:6px;right:10px;font-size:26px;opacity:.08;}
-.stat-label{font-size:10px;font-weight:600;color:var(--text-muted);margin-bottom:7px;}
-.stat-value{font-size:26px;font-weight:900;letter-spacing:-.04em;}
-.stat-sub{font-size:10px;color:var(--text-muted);margin-top:3px;}
-.stat-avail{font-size:12px;font-weight:700;color:var(--s-returned);margin-top:3px;}
 .section{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px;}
 .section-header{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .section-title{font-size:13px;font-weight:700;}
@@ -212,11 +203,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,80,22,.08);}
 .fi::placeholder{color:var(--text-muted);}.fi option{background:var(--surface);}
 /* 해제 이력 — 휴대폰에서는 표 대신 카드 */
-.blh-cards{display:none;flex-direction:column;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
-.blh-card{background:var(--surface2);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;}
-.blh-dates{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--text-muted);font-family:var(--font);}
-.blh-note{font-size:11px;color:var(--text-muted);}
-@media(max-width:768px){.blh-cards{display:flex;}.blh-table{display:none;}}
 /* 의약품 순서 변경 — 들어갈 자리 표시 선 */
 .med-order-row.med-drop-before{box-shadow:0 -3px 0 0 var(--accent);}
 .med-order-row.med-drop-after{box-shadow:0 3px 0 0 var(--accent);}
@@ -241,7 +227,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .s5-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
 .s5-opt{padding:12px 4px;border-radius:9px;cursor:pointer;border:2px solid var(--border);background:var(--surface2);text-align:center;font-size:11px;font-weight:600;transition:background-color .12s,border-color .12s,color .12s;}
 .s5-opt:not([class*="sel-"]):hover{border-color:var(--accent);background:var(--surface)}
-.s5-opt .s5ico{font-size:20px;margin-bottom:4px;}
 .s5-opt.sel-renting{border-color:var(--s-renting);background:var(--sel-renting-bg);color:var(--s-renting);}
 .s5-opt.sel-returned{border-color:var(--s-returned);background:var(--sel-returned-bg);color:var(--s-returned);}
 .s5-opt.sel-unpaid{border-color:var(--s-unpaid);background:var(--sel-unpaid-bg);color:var(--s-unpaid);}
@@ -267,7 +252,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .cond-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
 .cond-opt{padding:12px 4px;border-radius:9px;cursor:pointer;border:2px solid var(--border);background:var(--surface2);text-align:center;font-size:11px;font-weight:600;transition:background-color .12s,border-color .12s,color .12s;}
 .cond-opt:not([class*="sel-"]):hover{border-color:var(--accent);background:var(--surface)}
-.cond-opt .cico{font-size:20px;margin-bottom:4px;}
 .cond-opt.sel-available{border-color:var(--s-returned);background:var(--cond-avail-bg);color:var(--s-returned);}
 .cond-opt.sel-unpaid{border-color:var(--s-unpaid);background:var(--cond-unpaid-bg);color:var(--s-unpaid);}
 .cond-opt.sel-broken{border-color:var(--s-broken);background:var(--cond-broken-bg);color:var(--s-broken);}
@@ -277,19 +261,12 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .cond-opt.sel-broken_paid{border-color:var(--s-broken-paid);background:var(--sel-broken-paid-bg);color:var(--s-broken-paid);}
 .bl-grid{display:flex;flex-direction:column;gap:10px;padding:14px;}
 .bl-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:0;}
-.bl-card-top{display:flex;align-items:flex-start;gap:13px;}
-.bl-avatar{width:38px;height:38px;border-radius:50%;background:var(--bl-avatar-bg);color:var(--bl-avatar-cl);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;}
 .bl-info{flex:1;min-width:0;}
 .bl-name{font-weight:700;font-size:14px;}.bl-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
 .bl-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
 .bl-actions{display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0;}
 /* 문자 발송 영역 */
-.bl-sms-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
-.bl-sms-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-.sms-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
-.sms-sent{background:var(--sms-sent-bg);color:var(--sms-sent-cl);}
 .sms-none{background:var(--sms-none-bg);color:var(--sms-none-cl);}
-.sms-last-time{font-size:11px;color:var(--text-muted);font-family:var(--font);}
 .sms-log-wrap{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
 .sms-log-item{font-size:11px;color:var(--text-muted);display:flex;align-items:flex-start;gap:6px;padding:5px 8px;background:var(--surface2);border-radius:6px;}
 .sms-log-item .sli-time{font-family:var(--font);white-space:nowrap;flex-shrink:0;}
@@ -338,8 +315,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   .main{margin-left:0;padding:52px 10px 80px;} /* 위쪽 고정 버튼 줄(📢 🔄 되돌리기) 아래로 제목 내림 */
   .page-title{font-size:17px;}.page-sub{font-size:11px;}
   .page-header{flex-direction:column;gap:8px;margin-bottom:16px;}
-  .stats-row{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px;}
-  .stat-card{padding:10px;}.stat-value{font-size:20px;}.stat-label{font-size:9px;}.stat-avail{font-size:10px;}
   .section-header{flex-direction:column;align-items:flex-start;gap:6px;}
   .section-actions{width:100%;flex-wrap:wrap;}
   .search-wrap input{width:100%;}
@@ -357,12 +332,11 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   .toast-wrap{left:11px;right:11px;bottom:80px;}.toast{min-width:unset;}
   .bl-card{flex-direction:column;}.bl-actions{flex-direction:row;}
   /* 대여제한 카드: 버튼을 이름 아래 줄로 내려서 이름·학부가 찌그러지지 않게 */
-  .bl-card-top{flex-wrap:wrap;}
   .bl-actions{flex-basis:100%;margin-top:10px;flex-wrap:wrap;}
   .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 }
 @media(min-width:769px){.inv-mobile-select{display:none;}}
-@media(max-width:400px){.stats-row{grid-template-columns:repeat(3,1fr);}.item-type-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:400px){.item-type-grid{grid-template-columns:repeat(2,1fr);}}
 
 /* ══ 물품관리 모바일 탭 ══ */
 .unpaid-mobile-tabs{display:none;}
@@ -393,14 +367,10 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .turnover-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
 .tv-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 10px;text-align:center;position:relative;overflow:hidden;}
 .tv-card::before{content:attr(data-ico);position:absolute;right:6px;top:4px;font-size:22px;opacity:.07;}
-.tv-icon{font-size:16px;margin-bottom:3px;}
 .tv-name{font-size:9px;font-weight:700;color:var(--text-muted);margin-bottom:7px;}
 
 /* 도넛 패널 — col-span 1 */
 .donut-panel{display:flex;flex-direction:column;gap:7px;}
-.donut-row{display:flex;align-items:center;gap:8px;}
-.donut-mini-wrap{position:relative;width:50px;height:50px;flex-shrink:0;}
-.donut-info{flex:1;min-width:0;}
 .donut-name{font-size:10px;font-weight:700;margin-bottom:2px;}
 .donut-meta{font-size:9px;color:var(--text-muted);display:flex;gap:5px;flex-wrap:wrap;}
 .dm-chip{display:inline-flex;align-items:center;gap:3px;}
@@ -433,24 +403,16 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 
 /* ══ 의약품 관리 ══ */
 .med-banner{background:var(--c-warn-bg);border:1px solid var(--c-warn-bd);border-radius:9px;padding:11px 16px;display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:13px;flex-wrap:wrap;}
-.med-banner .med-banner-items{flex:1;display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--c-warn-text);}
-.med-banner-tag{background:var(--c-warn-light);border:1px solid var(--c-warn-bd);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;white-space:nowrap;}
 
 .med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;padding:10px;}
 .med-card{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:9px 11px;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s;position:relative;}
 .med-card:hover{border-color:var(--accent);}
 .med-card.low{border-color:var(--med-low-bd);background:var(--med-low-bg);}
 .med-card.empty{border-color:var(--med-empty-bd);background:var(--med-empty-bg);}
-.med-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:4px;}
-.med-card-name{font-weight:700;font-size:11.5px;line-height:1.3;word-break:keep-all;}
-.med-cat-badge{font-size:9px;font-weight:600;padding:1px 6px;border-radius:20px;white-space:nowrap;flex-shrink:0;background:var(--accent-pale);color:var(--accent);}
 .med-qty{font-size:20px;font-weight:900;letter-spacing:-.04em;font-family:var(--font);}
 .med-qty.low{color:var(--med-qty-low);}
 .med-qty.empty{color:var(--med-qty-empty);}
 .med-unit{font-size:10px;color:var(--text-muted);margin-top:1px;}
-.med-status-dot{width:7px;height:7px;border-radius:50%;background:var(--med-dot-ok);flex-shrink:0;margin-top:3px;}
-.med-status-dot.low{background:var(--med-dot-low);animation:bl 1.5s ease infinite;}
-.med-status-dot.empty{background:var(--med-dot-empty);animation:bl .8s ease infinite;}
 
 /* 의약품 조정 모달 */
 .med-adj-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
@@ -591,8 +553,8 @@ td.td-sub{white-space:nowrap!important;max-width:none!important;font-size:13px!i
 .btn-ret{background:var(--accent);color:#fff;border:1px solid var(--accent)}
 .btn-ret:hover{filter:brightness(1.12)}
 /* 색 버튼 → 흰 바탕 + 색 글자 */
-.btn-green,.btn-orange,.btn-purple{background:#fff;border:1px solid var(--border)}
-.btn-green:hover,.btn-orange:hover,.btn-purple:hover{background:#fafaf8}
+.btn-green{background:#fff;border:1px solid var(--border)}
+.btn-green:hover{background:#fafaf8}
 .btn-danger{background:#fff;border:1px solid #f3c9c9}
 /* 뱃지 */
 .item-badge{background:none!important;color:var(--text)!important;padding:0;font-size:13px;font-weight:500}
@@ -764,7 +726,6 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
 .med-adj-btn{background:var(--surface)}
 .med-adj-btn.minus{background:var(--surface);border-color:var(--border)}
 .med-adj-btn.minus:hover{background:#fff5f5}
-.med-cat-badge{background:none;padding:0;font-size:11px;font-weight:500;color:var(--text-muted)}
 /* 의약품 재고: 작은 칸 */
 .med-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px;padding:14px}
 .med-card{padding:9px 11px;border:1px solid var(--border);min-width:0}
@@ -2124,7 +2085,6 @@ function isLatestRecord(r){
 // ── 물품 '잡기' (동시 대여 방지) ──
 // /itemLock/<물품키> 값을 조건부 저장(if-match)으로 바꿔서, 같은 물품을 동시에 등록하려는 두 사람 중 한 명만 통과시킴.
 // 브라우저·Firebase가 조건부 저장을 지원하지 않으면 { ok:true, mode:'fallback' } → 기존 '서버 재확인' 방식만 사용
-let _lockMode=''; // 'lock' | 'fallback' (확인용)
 // 물품 잠금 미리 확인 — 번호를 고를 때 잠금 상태(ETag)를 미리 받아 두면 등록 버튼을 누른 뒤 서버 왕복이 1번 줄어듦
 let _lockPre=null; // {key,etag,at}
 async function prefetchLock(type,num){
@@ -2148,20 +2108,19 @@ async function claimItem(type,num){
   const pre=(_lockPre&&_lockPre.key===key&&Date.now()-_lockPre.at<120000)?_lockPre.etag:null;
   _lockPre=null;
   let etag=pre||await getEtag();
-  if(!etag){_lockMode='fallback';return {ok:true,mode:'fallback'};}
+  if(!etag){return {ok:true,mode:'fallback'};}
   let w;
   try{
     w=await tryPut(etag);
     // 미리 받아 둔 정보가 그사이 바뀌었으면 최신으로 한 번 더 시도 (원래 방식과 같은 확인)
     if(w.status===412&&pre){
       etag=await getEtag();
-      if(!etag){_lockMode='fallback';return {ok:true,mode:'fallback'};}
+      if(!etag){return {ok:true,mode:'fallback'};}
       w=await tryPut(etag);
     }
-  }catch(e){_lockMode='fallback';return {ok:true,mode:'fallback'};}
+  }catch(e){return {ok:true,mode:'fallback'};}
   if(w.status===412)return {ok:false}; // 그사이 다른 사람이 이 물품을 잡음
-  if(!w.ok){_lockMode='fallback';return {ok:true,mode:'fallback'};}
-  _lockMode='lock';
+  if(!w.ok){return {ok:true,mode:'fallback'};}
   return {ok:true,mode:'lock'};
 }
 
@@ -3204,12 +3163,6 @@ async function deleteRental(id){
 function smsKey(name,phone){return `${name}__${phone.replace(/-/g,'')}`.replace(/[\.\#\$\/\[\]]/g,'_');}
 
 // 문자 발송 정보 — 현재 등재 기간(가장 이른 현재 대여일 이후)에 보낸 것만 '발송'으로 침
-function _blSmsInfo(p){
-  const logs=getSmsLogs(smsKey(p.name,p.phone)).sort((a,b)=>new Date(b.sentAt)-new Date(a.sentAt));
-  const start=p.records.reduce((min,r)=>{const d=new Date(r.date);return d<min?d:min;},new Date(8640000000000000));
-  const currentLogs=logs.filter(l=>new Date(l.sentAt)>=start);
-  return {logs,currentLogs,lastSent:currentLogs[0]||null};
-}
 function renderBlacklist(){
   const q=(document.getElementById('bl-search')?.value||'').toLowerCase();
   const sf=document.getElementById('bl-filter')?.value||'';
@@ -4023,7 +3976,6 @@ function cssVar(v){return getComputedStyle(document.documentElement).getProperty
 // 통계 화면 전용 색 (채도를 낮춘 차분한 모던 톤)
 const STAT_ITEM_CLR={umbrella:'#2e9a6e',charger:'#c7841a',calculator:'#5458c8',multitap:'#c64d7d',heatpack:'#2a8fb5'};
 const STAT_ST_CLR={renting:'#5458c8',returned:'#2e9a6e',unpaid:'#d1495b',broken:'#e07a8a',lost:'#8b5fc0',unpaid_paid:'#c7841a',lost_paid:'#b3a0dc',broken_paid:'#d98bb0'};
-function getItemClr(){return{umbrella:cssVar('--c-umbrella'),charger:cssVar('--c-charger'),calculator:cssVar('--c-calculator'),multitap:cssVar('--c-multitap'),heatpack:cssVar('--c-heatpack')};}
 function getStClr(){return{renting:cssVar('--s-renting'),returned:cssVar('--s-returned'),unpaid:cssVar('--s-unpaid'),broken:cssVar('--s-broken'),lost:cssVar('--s-lost'),unpaid_paid:cssVar('--s-unpaid-paid'),lost_paid:cssVar('--s-lost-paid'),broken_paid:cssVar('--s-broken-paid')};}
 const ST_LBL={renting:'대여중',returned:'반납완료',unpaid:'미납',broken:'고장',lost:'분실',unpaid_paid:'미납 (연체료 납부)',lost_paid:'분실 (분실비 납부)',broken_paid:'고장 (고장비 납부)'};
 
