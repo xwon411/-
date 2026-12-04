@@ -2,48 +2,48 @@
   "rules": {
     "publicInfo": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "itemStatus": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "itemNumbers": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "publicState": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "rentals": {
-      ".read": "auth != null",
-      ".write": "auth != null",
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
       ".indexOn": ["itemNum", "phone"]
     },
     "smsLog": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "medLog": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "medicine": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "medicineSeeded": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "itemLock": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     },
     "itemConditions": {
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'",
+      ".write": "auth != null && auth.uid === '9HnOvRypblUTqREIAzFMSrIaEwz2'"
     }
   }
 }
