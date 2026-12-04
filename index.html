@@ -1701,7 +1701,7 @@ const AUTH_REFRESH_URL='https://securetoken.googleapis.com/v1/token?key=';
 const RT_STORE_KEY='cals_auth_rt';       // 로그인 유지용 refresh token
 const EMAIL_STORE_KEY='cals_auth_email'; // 다음 로그인 때 이메일 자동 채움
 
-let _idToken=null,_idTokenExp=0,_refreshToken=null,_refreshTimer=null,_authRefreshing=false,_authLostShown=false;
+let _idToken=null,_idTokenExp=0,_refreshToken=null,_refreshTimer=null,_authRefreshP=null,_authLostShown=false;
 
 function _storedRefresh(){
   try{return localStorage.getItem(RT_STORE_KEY)||sessionStorage.getItem(RT_STORE_KEY)||null;}catch(e){return null;}
@@ -1721,7 +1721,22 @@ function _setToken(idToken,refreshToken,expiresIn){
   _idTokenExp=Date.now()+Math.max(60,(Number(expiresIn)||3600)-300)*1000; // 만료 5분 전에 미리 갱신
   _authLostShown=false;
   clearTimeout(_refreshTimer);
-  _refreshTimer=setTimeout(()=>{authRefresh().then(ok=>{if(!ok)onAuthLost();});},Math.max(30000,_idTokenExp-Date.now()));
+  _refreshTimer=setTimeout(_scheduledRefresh,Math.max(30000,_idTokenExp-Date.now()));
+}
+// 예정된 토큰 갱신 — 인터넷이 없어서 실패하면 로그아웃하지 않고, 연결되면(또는 1분 뒤) 다시 시도
+async function _scheduledRefresh(){
+  const res=await authRefresh();
+  if(res===true)return;
+  if(res==='offline'){_retryWhenOnline(_scheduledRefresh);return;}
+  onAuthLost();
+}
+// 인터넷이 다시 연결되면(또는 1분 뒤) fn을 한 번 실행
+function _retryWhenOnline(fn){
+  clearTimeout(_refreshTimer);
+  let done=false;
+  const run=()=>{if(done)return;done=true;window.removeEventListener('online',run);clearTimeout(_refreshTimer);fn();};
+  window.addEventListener('online',run);
+  _refreshTimer=setTimeout(run,60000);
 }
 // 이메일/비밀번호로 로그인 → ID 토큰 + refresh 토큰
 async function authSignIn(email,password){
@@ -1739,18 +1754,27 @@ async function authSignIn(email,password){
   return true;
 }
 // refresh 토큰으로 ID 토큰 갱신 (페이지 새로고침·세션 유지)
-async function authRefresh(){
-  if(!_refreshToken||_authRefreshing)return false;
-  _authRefreshing=true;
-  try{
-    const r=await fetch(AUTH_REFRESH_URL+encodeURIComponent(FIREBASE_API_KEY),{
-      method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(_refreshToken)});
+// 결과: true = 성공 / 'offline' = 인터넷·서버 문제로 확인 못 함(로그인 유지) / false = 로그인 무효(만료·정지 등)
+// 동시에 여러 곳에서 불러도 요청은 한 번만 보내고 같은 결과를 나눠 씀
+function authRefresh(){
+  if(!_refreshToken)return Promise.resolve(false);
+  if(_authRefreshP)return _authRefreshP;
+  _authRefreshP=(async()=>{
+    let r;
+    try{
+      r=await fetch(AUTH_REFRESH_URL+encodeURIComponent(FIREBASE_API_KEY),{
+        method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(_refreshToken)});
+    }catch(e){return 'offline';} // 네트워크 연결 없음
     let d={};try{d=await r.json();}catch(e){}
-    if(!r.ok||!d.id_token)return false;
-    _setToken(d.id_token,d.refresh_token||_refreshToken,d.expires_in);
-    return true;
-  }catch(e){return false;}finally{_authRefreshing=false;}
+    if(r.ok&&d.id_token){
+      _setToken(d.id_token,d.refresh_token||_refreshToken,d.expires_in);
+      return true;
+    }
+    if(r.status>=500||r.status===429)return 'offline'; // 서버 일시 오류·요청 과다 → 나중에 다시
+    return false;
+  })().finally(()=>{_authRefreshP=null;});
+  return _authRefreshP;
 }
 async function ensureAuth(){
   if(_idToken&&Date.now()<_idTokenExp)return true;
@@ -1782,9 +1806,11 @@ function fbUrl(path,params){
 // 인증 토큰을 붙여 요청. 401이면 토큰을 한 번 갱신해 재시도.
 // (규칙에서 권한이 거부된 경우까지 로그아웃시키지 않도록 본문을 구분)
 async function fbFetch(path,opts={},params=''){
-  if(!await ensureAuth()){onAuthLost();throw new Error('AUTH_REQUIRED');}
+  const a=await ensureAuth();
+  if(a==='offline')throw new Error('OFFLINE'); // 연결이 없을 뿐 → 로그아웃하지 않음 (저장 실패로 처리)
+  if(a!==true){onAuthLost();throw new Error('AUTH_REQUIRED');}
   let r=await fetch(fbUrl(path,params),opts);
-  if(r.status===401&&await authRefresh())r=await fetch(fbUrl(path,params),opts);
+  if(r.status===401&&(await authRefresh())===true)r=await fetch(fbUrl(path,params),opts);
   if(r.status===401||r.status===403){
     const t=await r.clone().text().catch(()=>'');
     if(!/permission denied/i.test(t)){onAuthLost();throw new Error('HTTP '+r.status);}
@@ -4361,12 +4387,32 @@ function authLogout(){
   const rt=_storedRefresh();
   if(rt&&FIREBASE_API_KEY){
     _refreshToken=rt;
-    if(await authRefresh()){await enterApp();return;}
+    if(await _bootRefresh())return;
     _clearAuthStore();
   }
   document.documentElement.classList.remove('auth-pending');
   document.getElementById('pw-input')?.focus();
 })();
+// 저장된 로그인으로 들어가기. 인터넷이 없으면 로그인 정보를 지우지 않고 앱 화면에서 연결을 기다림
+async function _bootRefresh(){
+  const res=await authRefresh();
+  if(res===true){await enterApp();return true;}
+  if(res==='offline'){
+    updateOnlineStatus();
+    const t=document.getElementById('tbl-recent');
+    if(t)t.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted);font-size:13px">인터넷 연결이 없습니다 · 연결되면 자동으로 불러옵니다</td></tr>`;
+    _retryWhenOnline(async()=>{
+      if(!(await _bootRefresh())){
+        _clearAuthStore();
+        document.documentElement.classList.remove('auth-pending');
+        const ov=document.getElementById('pw-overlay');if(ov)ov.style.display='flex';
+        document.getElementById('pw-input')?.focus();
+      }
+    });
+    return true;
+  }
+  return false;
+}
 
 // ══ 의약품 관리 ══
 const MED_CAT_UNIT={
