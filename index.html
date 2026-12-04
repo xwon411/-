@@ -864,7 +864,7 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
           <option value="0">일요일</option><option value="1">월요일</option><option value="2">화요일</option>
           <option value="3">수요일</option><option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option>
         </select>
-        <button class="btn btn-ghost btn-sm" onclick="exportCSV()">CSV 다운로드</button>
+        <button class="btn btn-ghost btn-sm" id="backup-btn" onclick="exportBackup()" title="전체 데이터를 JSON 파일로 저장 (Firebase 콘솔에서 그대로 복구 가능)">백업 다운로드</button>
       </div>
     </div>
     <div class="tbl-wrap"><table>
@@ -3898,33 +3898,36 @@ function saveItemNumbers(){
   fbPut('/itemNumbers',ITEM_NUMBERS).catch(()=>toast('물품 목록 저장 실패 — 네트워크를 확인해주세요','err'));
 }
 
-// ══ CSV 다운로드 ══
-function exportCSV(){
-  if(!rentals.length){toast('내보낼 대여 기록이 없습니다','inf');return;}
-
-  const csvDate=iso=>iso?`${_localDay(new Date(iso))} ${fmtDate(iso).slice(-5)}`:''; // 2026-10-12 14:30
-
-  const header=['이름','연락처','학부','물품','번호','대여일시','반납일시','상태','메모'];
-  const rows=[...rentals]
-    .sort((a,b)=>new Date(b.date)-new Date(a.date))
-    .map(r=>[
-      r.name, r.phone, r.dept||'',
-      ITEM_LABELS[r.item]||r.item, `="${r.itemNum}"`, // ="2-1" 형태로 넣어 엑셀이 날짜로 바꾸지 않게
-      csvDate(r.date), csvDate(r.returnDate),
-      sInfo(r.status).l, r.note||''
-    ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
-
-  // BOM 추가 (엑셀 한글 깨짐 방지)
-  const csv='\uFEFF'+[header.join(','),...rows].join('\n');
-  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  const today=new Date();
-  a.href=url;
-  a.download=`대여기록_${_localDay(today)}.csv`;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  toast(`${rentals.length}건 CSV 다운로드 완료!`,'ok');
+// ══ 전체 백업 다운로드 ══
+// 서버의 최신 데이터를 경로별로 받아 JSON 파일 하나로 저장.
+// 파일 구조가 DB 구조와 같아서, Firebase 콘솔 → Realtime Database → ⋮ → 'JSON 가져오기'로 그대로 복구할 수 있음.
+const BACKUP_PATHS=['rentals','itemStatus','itemNumbers','itemConditions','smsLog','medicine','medicineSeeded','medLog','publicInfo','publicState'];
+let _backupBusy=false;
+async function exportBackup(){
+  if(_backupBusy||!isOnline())return;
+  _backupBusy=true;
+  const btn=document.getElementById('backup-btn');
+  if(btn){btn.disabled=true;btn.textContent='백업 중...';}
+  try{
+    const vals=await Promise.all(BACKUP_PATHS.map(p=>fbGet('/'+p)));
+    const data={};
+    BACKUP_PATHS.forEach((p,i)=>{if(vals[i]!=null)data[p]=vals[i];});
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const now=new Date();
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=`대여관리_백업_${_localDay(now)}_${p2(now.getHours())}${p2(now.getMinutes())}.json`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const n=data.rentals?Object.keys(data.rentals).length:0;
+    toast(`백업 완료 — 대여 기록 ${n}건 포함`,'ok');
+  }catch(e){
+    toast('백업 실패 — 인터넷 연결을 확인 후 다시 시도해주세요','err');
+  }finally{
+    _backupBusy=false;
+    if(btn){btn.disabled=false;btn.textContent='백업 다운로드';}
+  }
 }
 
 // ══ UTILS ══
