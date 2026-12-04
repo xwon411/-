@@ -1,0 +1,49 @@
+{
+  "rules": {
+    "publicInfo": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "itemStatus": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "itemNumbers": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "publicState": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "rentals": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["itemNum", "phone"]
+    },
+    "smsLog": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "medLog": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "medicine": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "medicineSeeded": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "itemLock": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "itemConditions": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}

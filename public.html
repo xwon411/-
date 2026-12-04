@@ -77,35 +77,11 @@ main{flex:1;padding:12px 16px 40px;max-width:600px;margin:0 auto;width:100%}
 
 footer{text-align:center;padding:16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border)}
 
-/* 내 대여 조회 */
+/* 안내 카드 (본인 대여 확인 안내) */
 .search-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px}
 .search-title{font-size:15px;font-weight:700;margin-bottom:3px}
-.search-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:12px;line-height:1.55}
-.search-row{display:flex;flex-direction:column;gap:8px}
-.search-input{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:8px;font-size:15px;outline:none;background:var(--surface2);-webkit-appearance:none;transition:border-color .12s}
-.search-input:focus{border-color:var(--accent);background:#fff}
-.search-phone-row{display:flex;gap:8px;align-items:stretch}
-.search-phone-row .search-input{flex:1;min-width:0}
-.search-btn{padding:11px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-tap-highlight-color:transparent}
-.search-btn:hover{filter:brightness(1.12)}
-
-/* 조회 결과 */
-.result-wrap{margin-top:12px}
-.result-empty{text-align:center;padding:18px 0 8px;color:var(--text-muted);font-size:13px}
-.rental-result-card{border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:8px;background:var(--surface)}
-.rrc-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.rrc-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.rrc-name{font-size:14px;font-weight:700}
-.rrc-num{font-size:12px;color:var(--text-muted)}
-.rrc-status{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.rrc-status::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
-.rrc-st-renting{color:var(--renting)}.rrc-st-unpaid{color:var(--none)}.rrc-st-returned{color:var(--ok)}
-.rrc-dday{border-top:1px solid #f0efe9;padding-top:10px;font-size:13px}
-.rrc-dday .dd-big{font-size:16px;font-weight:700}
-.rrc-dday.ok .dd-big{color:var(--text)}.rrc-dday.warn .dd-big{color:var(--few)}.rrc-dday.over .dd-big{color:var(--none)}
-.rrc-dday.done{color:var(--text-muted)}
-.rrc-dday .dd-sub{font-size:12px;color:var(--text-muted);margin-top:2px}
-.rrc-date{font-size:12px;color:var(--text-muted);margin-top:6px}
+.search-sub{font-size:12.5px;color:var(--text-muted);line-height:1.6}
+#state-note{font-weight:500;color:var(--few);font-size:12px}
 
 /* 물품 아이콘 색 (관리자 페이지와 동일) */
 .ibs-umbrella{background:#e6f4f1;color:#0f766e}.ibs-charger{background:#fbf3e0;color:#a16207}.ibs-calculator{background:#eef1f5;color:#475569}.ibs-multitap{background:#eef5e4;color:#4d7c0f}.ibs-heatpack{background:#fdeee6;color:#c2410c}
@@ -134,23 +110,13 @@ footer{text-align:center;padding:16px;font-size:12px;color:var(--text-muted);bor
 </div>
 
 <main>
-  <!-- 내 대여 검색 -->
+  <!-- 본인 대여 확인 안내 (개인정보 보호를 위해 홈페이지 조회 기능 종료) -->
   <div class="search-section">
-    <div class="search-title">내 대여 조회</div>
-    <div class="search-sub">이름과 전화번호로 내 대여 기록과 반납 기한을 확인할 수 있어요</div>
-    <div class="search-row">
-      <input class="search-input" type="text" id="name-input" placeholder="이름 (예: 홍길동)"
-        onkeydown="if(event.key==='Enter')searchMyRental()">
-      <div class="search-phone-row">
-        <input class="search-input" type="tel" id="phone-input" placeholder="전화번호 (010-1234-5678)"
-          oninput="fmtPhone(this)" onkeydown="if(event.key==='Enter')searchMyRental()">
-        <button class="search-btn" onclick="searchMyRental()">조회</button>
-      </div>
-    </div>
-    <div class="result-wrap" id="search-result" style="display:none"></div>
+    <div class="search-title">내 대여 기록 확인</div>
+    <div class="search-sub">개인정보 보호를 위해 이름·전화번호로 대여 기록을 조회하는 기능은 운영을 종료했어요. 반납 기한·연체료 등은 아래 대여 위치에서 직접 확인해 주세요.</div>
   </div>
 
-  <div class="sec-title">지금 빌릴 수 있는 물품</div>
+  <div class="sec-title">지금 빌릴 수 있는 물품 <span id="state-note"></span></div>
   <div id="cards">
     <!-- 스켈레톤 -->
     <div class="item-card" style="opacity:.5">
@@ -172,7 +138,7 @@ footer{text-align:center;padding:16px;font-size:12px;color:var(--text-muted);bor
   </div>
 </main>
 
-<footer>농업생명과학대학 학생회 · 대여 현황은 실시간으로 갱신됩니다</footer>
+<footer>농업생명과학대학 학생회 · 현황은 학생회 관리 화면 갱신에 맞춰 업데이트됩니다</footer>
 
 <script>
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -191,8 +157,8 @@ const DEFAULT_ITEM_NUMBERS = {
 };
 
 let ITEM_NUMBERS = JSON.parse(JSON.stringify(DEFAULT_ITEM_NUMBERS));
-let rentals = [];
-let itemStatus = {};
+let itemStatus = {};   // 물품현황에서 직접 지정한 고장/분실 상태
+let publicState = {};  // 관리자 페이지가 저장하는 공개 상태 요약 (/publicState, 개인정보 없음)
 
 function fbKey(type, num){ return `${type}_${String(num).replace(/[\.\#\$\/\[\]]/g,'_')}`; }
 
@@ -203,7 +169,6 @@ async function fbGet(path){
   const d = await r.json();
   return d || null;
 }
-let loaded = false; // 한 번이라도 정상적으로 불러왔는지
 
 // ── 대여 안내 (관리자 페이지 '📢 학생 페이지 안내'에서 수정 → Firebase /publicInfo) ──
 const PUBLIC_INFO_DEFAULT = {
@@ -229,24 +194,23 @@ document.getElementById('notice-body').innerHTML =
   '<div class="skeleton" style="height:12px;width:80%;margin:6px 0"></div>';
 let noticeShown = false;
 
-// 관리자 페이지(index.html)의 getItemState와 같은 규칙
-function getItemState(type, num){
+// 물품 상태는 관리자 페이지가 공개 경로(/publicState)에 저장한 요약만 읽습니다.
+// (이름·전화번호가 담긴 대여 명단 /rentals 는 학생 페이지에서 받지 않습니다.)
+function stateOf(type, num){
   const key = fbKey(type, num);
+  const s = publicState[key];
+  if (typeof s === 'string') {
+    if (s === 'unpaid_paid') return 'renting';   // 연체료 납부 후 아직 반납 전 → 대여중
+    if (s === 'broken_paid') return 'available'; // 고장비 납부 후 수리·교체됨
+    if (s === 'lost_paid')   return 'lost';      // 분실비 납부, 아직 교체 전
+    return s;
+  }
+  // 요약이 아직 없을 때: 고장·분실 표시만 반영한 최소 추정
   const iSt = itemStatus[key];
-  const iStVal=typeof iSt==='object'?iSt.v:iSt;
-  if(iStVal==='broken') return 'broken';
-  const recs = rentals
-    .filter(r => r.item === type && String(r.itemNum) === String(num))
-    .sort((a,b) => new Date(b.date) - new Date(a.date));
-  const last = recs[0];
-  if(!last) return iStVal==='lost' ? 'lost' : 'available';
-  if(last.status === 'unpaid_paid') return 'renting';               // 연체료 납부 후 아직 반납 전 → 대여중
-  if(last.status === 'lost_paid' && !last.replacedAt) return 'lost'; // 분실비 납부, 아직 교체 전
-  if(last.status === 'lost_paid') return iStVal==='lost' ? 'lost' : 'available'; // 새 물품으로 교체됨
-  if(last.status === 'broken_paid') return 'available'; // 고장비 납부 후 수리·교체됨
-  if(iStVal==='lost') return 'lost';
-  if(last.status === 'returned') return 'available';
-  return last.status;
+  const iStVal = (iSt && typeof iSt === 'object') ? iSt.v : iSt;
+  if (iStVal === 'broken') return 'broken';
+  if (iStVal === 'lost') return 'lost';
+  return 'available';
 }
 
 // ── 렌더 ────────────────────────────────────────────────────
@@ -255,7 +219,7 @@ function render(){
   const wrap = document.getElementById('cards');
   wrap.innerHTML = types.map(t => {
     const nums    = ITEM_NUMBERS[t];
-    const states  = nums.map(n => getItemState(t, n));
+    const states  = nums.map(n => stateOf(t, n));
     const avail   = states.filter(s => s === 'available').length;
     const renting = states.filter(s => s === 'renting').length;
     // 미납·고장·분실은 제외한 실질 운용 가능 수량
@@ -286,9 +250,12 @@ function render(){
       </div>
     </div>`;
   }).join('');
+  // 관리자 페이지가 아직 공개 요약을 만들지 않았으면 안내 표시
+  const note = document.getElementById('state-note');
+  if (note) note.textContent = Object.keys(publicState).length ? '' : '· 일부 현황 지연';
 }
 
-// ── 내 대여 조회 ─────────────────────────────────────────────
+// ── 물품 이름·아이콘 ─────────────────────────────────────────────
 const ITEM_LABELS = {umbrella:'약속우산', charger:'충전기', calculator:'공학용 계산기', multitap:'멀티탭', heatpack:'찜질팩'};
 const ITEM_ICO_PATHS = {
   umbrella:'<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
@@ -300,135 +267,9 @@ const ITEM_ICO_PATHS = {
 const itemIcon = (t,sz) => ITEM_ICO_PATHS[t] ? `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ITEM_ICO_PATHS[t]}</svg>` : '';
 
 
-function getDueInfo(r) {
-  // 물품을 아직 갖고 있는 상태만 기한 표시 (반납·고장·분실·분실비 납부는 제외)
-  if (!['renting','unpaid','unpaid_paid'].includes(r.status)) return null;
-
-  const rentedAt = new Date(r.date);
-  const now = new Date();
-  const pad = n => String(n).padStart(2,'0');
-
-  let dueDate;
-  if (r.item === 'umbrella') {
-    // 약속우산: 대여 7일째 오후 6시 (관리자 페이지 자동 미납 기준과 동일)
-    dueDate = new Date(rentedAt);
-    dueDate.setDate(dueDate.getDate() + 7);
-    dueDate.setHours(18, 0, 0, 0);
-  } else {
-    // 생필품: 대여 당일 18:00
-    dueDate = new Date(rentedAt);
-    dueDate.setHours(18, 0, 0, 0);
-    if(dueDate <= rentedAt) dueDate.setDate(dueDate.getDate() + 1);
-  }
-
-  const diffMs  = dueDate - now;
-  const diffDay = Math.floor(diffMs / 86400000);
-  const diffHr  = Math.floor((diffMs % 86400000) / 3600000);
-  const diffMin = Math.floor((diffMs % 3600000) / 60000);
-
-  const dueStr = `${dueDate.getFullYear()}.${pad(dueDate.getMonth()+1)}.${pad(dueDate.getDate())} ${pad(dueDate.getHours())}:${pad(dueDate.getMinutes())}`;
-
-  if (diffMs < 0) {
-    // 기한 초과
-    const absDiffMs=Math.abs(diffMs);
-    const overDay=Math.floor(absDiffMs/86400000);
-    const overHr=Math.floor((absDiffMs%86400000)/3600000);
-    const overMin=Math.floor((absDiffMs%3600000)/60000);
-    return { cls:'over', big: overDay > 0 ? `${overDay}일 ${overHr}시간 초과` : `${overHr}시간 ${overMin}분 초과`, sub:`반납 기한: ${dueStr}`, dueStr };
-  } else if (diffDay === 0 && diffHr < 3) {
-    return { cls:'warn', big: `${diffHr}시간 ${diffMin}분 남음`, sub:`반납 기한: ${dueStr}`, dueStr };
-  } else if (diffDay < 2) {
-    return { cls:'warn', big: diffDay > 0 ? `${diffDay}일 ${diffHr}시간 남음` : `${diffHr}시간 ${diffMin}분 남음`, sub:`반납 기한: ${dueStr}`, dueStr };
-  } else {
-    return { cls:'ok', big: `${diffDay}일 ${diffHr}시간 남음`, sub:`반납 기한: ${dueStr}`, dueStr };
-  }
-}
-
-function fmtPhone(el){
-  let v = el.value.replace(/\D/g,'');
-  if(v.length <= 3) el.value = v;
-  else if(v.length <= 7) el.value = v.slice(0,3)+'-'+v.slice(3);
-  else el.value = v.slice(0,3)+'-'+v.slice(3,7)+'-'+v.slice(7,11);
-}
-
-function searchMyRental() {
-  const name  = document.getElementById('name-input').value.trim();
-  const phone = document.getElementById('phone-input').value.trim();
-  const resultWrap = document.getElementById('search-result');
-
-  if (!name || !phone) {
-    resultWrap.style.display = 'block';
-    resultWrap.innerHTML = `<div class="result-empty">
-      <div>이름과 전화번호를 모두 입력해주세요</div>
-    </div>`;
-    return;
-  }
-
-  if (!loaded) {
-    resultWrap.style.display = 'block';
-    resultWrap.innerHTML = `<div class="result-empty">
-      <div>데이터를 불러오지 못했습니다. 잠시 후 다시 시도해주세요</div>
-    </div>`;
-    return;
-  }
-
-  // 이름 + 전화번호 모두 일치하는 기록만 (최신순)
-  const found = [...rentals]
-    .filter(r => r.name === name && String(r.phone||'').replace(/\D/g,'') === phone.replace(/\D/g,''))
-    .sort((a,b) => new Date(b.date) - new Date(a.date));
-
-  resultWrap.style.display = 'block';
-
-  if (!found.length) {
-    resultWrap.innerHTML = `<div class="result-empty">
-      <div><b>${esc(name)}</b>님의 대여 기록이 없습니다</div>
-    </div>`;
-    return;
-  }
-
-  const pad = n => String(n).padStart(2,'0');
-  function fmtDate(iso) {
-    if (!iso) return '—';
-    const d = new Date(iso);
-    return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
-  resultWrap.innerHTML = found.map(r => {
-    const stMap = { renting:'renting', unpaid:'unpaid', returned:'returned', broken:'unpaid', lost:'unpaid', unpaid_paid:'renting', lost_paid:'returned', broken_paid:'returned' };
-    const stLbl = { renting:'대여중', unpaid:'미납', returned:'반납완료', broken:'고장', lost:'분실', unpaid_paid:'미납 (연체료 납부)', lost_paid:'분실 (분실비 납부)', broken_paid:'고장 (고장비 납부)' };
-    const stCls = stMap[r.status] || 'renting';
-    const due   = getDueInfo(r);
-
-    let ddHtml = '';
-    if (r.status === 'returned') {
-      ddHtml = `<div class="rrc-dday done">반납 완료</div>`;
-    } else if (r.status === 'lost_paid') {
-      ddHtml = `<div class="rrc-dday done">분실비 납부 완료</div>`;
-    } else if (r.status === 'broken_paid') {
-      ddHtml = `<div class="rrc-dday done">고장비 납부 완료</div>`;
-    } else if (due) {
-      ddHtml = `<div class="rrc-dday ${due.cls}">
-        <div class="dd-big">${due.big}</div>
-        <div class="dd-sub">${due.sub}</div>
-      </div>`;
-    }
-
-    return `<div class="rental-result-card">
-      <div class="rrc-head">
-        <div class="rrc-icon ibs-${r.item}">${itemIcon(r.item,15)}</div>
-        <div>
-          <div class="rrc-name">${ITEM_LABELS[r.item] || r.item}</div>
-          <div class="rrc-num">번호 ${esc(r.itemNum)}</div>
-        </div>
-        <div class="rrc-status rrc-st-${stCls}">${stLbl[r.status] || r.status}</div>
-      </div>
-      ${ddHtml}
-      <div class="rrc-date">대여 ${fmtDate(r.date)}</div>
-    </div>`;
-  }).join('');
-}
-
 // ── 로드 ─────────────────────────────────────────────────────
+// 학생 페이지는 개인정보가 없는 경로만 읽습니다:
+//   /publicState(물품별 상태 요약) · /itemStatus(고장·분실 표시) · /itemNumbers(물품 번호) · /publicInfo(안내 문구)
 async function loadData(){
   const dot = document.getElementById('upd-dot');
   const timeEl = document.getElementById('upd-time');
@@ -439,16 +280,16 @@ async function loadData(){
   btn.disabled = true;
 
   try{
-    const [rData, iData, nData] = await Promise.all([
-      fbGet('/rentals'), fbGet('/itemStatus'), fbGet('/itemNumbers')
+    const [iData, nData, pData] = await Promise.all([
+      fbGet('/itemStatus'), fbGet('/itemNumbers'), fbGet('/publicState')
     ]);
     // 안내 문구는 실패해도 현황 표시에 영향 없게 따로 불러옴
     // 저장한 적 없거나(null) 실패하면 기본 문구 — 단, 이미 저장된 문구를 보여준 뒤 실패하면 그대로 둠
     fbGet('/publicInfo').then(d=>{renderNotice(d);noticeShown=true;})
       .catch(()=>{if(!noticeShown){renderNotice(null);noticeShown=true;}});
 
-    rentals    = rData ? Object.values(rData) : [];
-    itemStatus = iData || {};
+    itemStatus  = iData || {};
+    publicState = pData || {};
     if(nData){
       Object.keys(ITEM_NUMBERS).forEach(t => {
         if(nData[t]) ITEM_NUMBERS[t] = nData[t];
@@ -456,11 +297,6 @@ async function loadData(){
     }
 
     render();
-    loaded = true;
-    // 조회 결과를 띄워둔 상태면 최신 데이터로 다시 표시 (남은 시간·반납 여부 갱신)
-    if (document.getElementById('search-result').style.display === 'block'
-        && document.getElementById('name-input').value.trim()
-        && document.getElementById('phone-input').value.trim()) searchMyRental();
 
     const now = new Date();
     const pad = n => String(n).padStart(2,'0');
