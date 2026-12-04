@@ -1477,7 +1477,7 @@ const S5=[
   {v:'lost_paid',   l:'분실 (분실비 납부)',  cl:'sb-lost-paid'},
   {v:'broken_paid', l:'고장 (고장비 납부)',  cl:'sb-broken-paid'}
 ];
-const BL_STATUS=['unpaid','lost']; // 블랙리스트 등록 상태 (납부완료 상태는 제외)
+const BL_STATUS=['unpaid','unpaid_paid','lost']; // 블랙리스트 등록 상태 — 연체료만 내고 아직 반납 안 한 건(unpaid_paid)은 반납할 때까지 유지
 // 대여 제한 대상인지 — 미납·분실, 그리고 2026-10-22 이후 '고장' 처리된 건(brokenAt 기록 있음)
 // 그 이전 고장 기록은 brokenAt이 없어 대여 제한에 올라가지 않음
 function isBL(r){return !!r&&(BL_STATUS.includes(r.status)||(r.status==='broken'&&!!r.brokenAt));}
@@ -2628,7 +2628,7 @@ async function applyInvCond(){
   try{
     if(val==='available'){
       delete itemStatus[key];
-      const targets=rentals.filter(r=>r.item===invType&&String(r.itemNum)===String(invNum)&&['unpaid','broken','lost'].includes(r.status));
+      const targets=rentals.filter(r=>r.item===invType&&String(r.itemNum)===String(invNum)&&['unpaid','unpaid_paid','broken','lost'].includes(r.status));
       const resolvedAt=new Date().toISOString();
       for(const r of targets){
         prevRentalStates.push({r,status:r.status,returnDate:r.returnDate,note:r.note,wasBlacklisted:r.wasBlacklisted,resolvedAt:r.resolvedAt});
@@ -2652,7 +2652,7 @@ async function applyInvCond(){
       const resolvedAt=new Date().toISOString();
       for(const r of targets){
         prevRentalStates.push({r,status:r.status,returnDate:r.returnDate,note:r.note,wasBlacklisted:r.wasBlacklisted,resolvedAt:r.resolvedAt});
-        r.wasBlacklisted=true;r.resolvedAt=resolvedAt;
+        if(val!=='unpaid_paid'){r.wasBlacklisted=true;r.resolvedAt=resolvedAt;} // 연체료만 납부 → 반납 전까지 대여제한 유지
         r.status=val;if(note)r.note=note;
       }
       if(val==='broken_paid'){
@@ -3220,14 +3220,15 @@ function renderBlacklist(){
     const label=isLongUnpaid(r)?'장기미납':sInfo(r.status).l;
     const tag=`<span class="sbadge ${sInfo(r.status).cl}">${label} · ${esc(ITEM_LABELS[r.item]||r.item)} ${esc(r.itemNum)}</span>`;
 
-    const isU=r.status==='unpaid',isL=r.status==='lost',isB=r.status==='broken';
+    const isU=r.status==='unpaid',isL=r.status==='lost',isB=r.status==='broken',isUP=r.status==='unpaid_paid';
     const payBtns=[
       isU?`<button class="btn btn-ghost btn-sm" onclick="blPay('${N}','${P}','unpaid','${I}')">연체료 납부</button>`:'',
       isU?`<button class="btn btn-ghost btn-sm" onclick="blReturn('${N}','${P}','unpaid','${I}')">납부+반납</button>`:'',
       isU?`<button class="btn btn-ghost btn-sm" onclick="blPayAsLost('${N}','${P}','${I}')">분실비 납부</button>`:'',
       isL?`<button class="btn btn-ghost btn-sm" onclick="blPay('${N}','${P}','lost','${I}')">분실비 납부</button>`:'',
       isL?`<button class="btn btn-ghost btn-sm" onclick="blReturn('${N}','${P}','lost','${I}')">분실해제</button>`:'',
-      isB?`<button class="btn btn-ghost btn-sm" onclick="blPay('${N}','${P}','broken','${I}')">고장비 납부</button>`:''
+      isB?`<button class="btn btn-ghost btn-sm" onclick="blPay('${N}','${P}','broken','${I}')">고장비 납부</button>`:'',
+      isUP?`<button class="btn btn-ghost btn-sm" onclick="blReturn('${N}','${P}','unpaid_paid','${I}')">반납</button>`:''
     ].filter(Boolean).join('');
 
     // 문자 발송 상태 (이 건 기준)
@@ -3434,7 +3435,8 @@ async function blPay(name,phone,status,rid){
   const targets=rentals.filter(r=>r.name===name&&r.phone===phone&&r.status===status&&(!rid||String(r.id)===String(rid))); // rid: 카드의 그 건만
   if(!targets.length) return;
   const items=targets.map(r=>`${ITEM_LABELS[r.item]} ${r.itemNum}`).join(', ');
-  if(!confirm(`${name}님의 ${label} 납부를 처리하시겠습니까?\n\n대상 물품: ${items}\n\n납부 확인 후 대여제한이 자동 해제됩니다.`)) return;
+  const keepBL=status==='unpaid'; // 연체료만 납부 → 물품 반납 전까지 대여제한 유지
+  if(!confirm(`${name}님의 ${label} 납부를 처리하시겠습니까?\n\n대상 물품: ${items}\n\n`+(keepBL?'물품을 반납할 때까지 대여제한은 유지됩니다.':'납부 확인 후 대여제한이 자동 해제됩니다.'))) return;
   const prevStates=targets.map(r=>{
     const k=fbKey(r.item,r.itemNum);
     return {r,status:r.status,returnDate:r.returnDate,wasBlacklisted:r.wasBlacklisted,resolvedAt:r.resolvedAt,isKey:k,isVal:itemStatus[k]};
@@ -3443,14 +3445,14 @@ async function blPay(name,phone,status,rid){
   saveSnapshot(`${name} ${label} 납부`);
   const resolvedAt=new Date().toISOString();
   for(const r of targets){
-    r.wasBlacklisted=true;r.resolvedAt=resolvedAt;
+    if(!keepBL){r.wasBlacklisted=true;r.resolvedAt=resolvedAt;}
     r.status=newStatus;
   }
   try{
     const writes=targets.map(r=>opPut(`/rentals/${r.id}`,r));
     await fbCommit(writes);
     renderAfterPay();
-    toast(`${name}님 ${label} 납부 → 대여제한 해제!`,'ok');
+    toast(keepBL?`${name}님 ${label} 납부 완료 · 반납 전까지 대여제한 유지`:`${name}님 ${label} 납부 → 대여제한 해제!`,'ok');
   }catch(e){
     prevStates.forEach(({r,status:s,returnDate:rd,wasBlacklisted:wb,resolvedAt:ra,isKey:k,isVal:v})=>{
       r.status=s;r.returnDate=rd;
@@ -3465,7 +3467,7 @@ async function blPay(name,phone,status,rid){
 async function blReturn(name,phone,status,rid){
   if(_opLock)return;
   if(!isOnline()) return;
-  const label=status==='unpaid'?'미납':'분실';
+  const label=status==='lost'?'분실':'미납';
   const targets=rentals.filter(r=>r.name===name&&r.phone===phone&&r.status===status&&(!rid||String(r.id)===String(rid))); // rid: 카드의 그 건만
   if(!targets.length) return;
   const latestTargets=targets.filter(isLatestRecord);
