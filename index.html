@@ -952,6 +952,51 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .inv-manage-grid,#med-manage-list{touch-action:pan-y}
 #med-manage-list>*{flex-shrink:0}
 @media(max-width:768px){body.lock{overflow:hidden}}
+/* 관리 창 (물품 목록·의약품 품목) */
+#modal-manage .modal-header,#modal-med-manage .modal-header{align-items:center;border-bottom:none;padding-bottom:8px}
+.mg-body{padding-top:0!important;padding-bottom:22px!important}
+.mg-tabs{margin-bottom:0}
+.mg-tabs .ul-tab{flex:1 0 auto;padding:12px 6px}
+.mg-bar{display:flex;align-items:center;gap:10px;min-height:48px}
+.mg-count{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.mg-hint{display:none;font-size:13px;color:var(--text-muted);min-width:0}
+.mg-order{margin-left:auto;flex:none;border:none;background:none;color:var(--accent);font:600 14px var(--font);padding:9px 0 9px 12px;cursor:pointer;border-radius:10px}
+.mg-order.on{background:var(--accent);color:#fff;padding:8px 16px}
+.inv-manage-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 4px;max-height:none}
+.inv-manage-item,.inv-manage-item.drag-mode{border:none;border-radius:12px;background:var(--bg);height:44px;padding:0 0 0 14px;font-size:15px;font-variant-numeric:tabular-nums;gap:0}
+.inv-manage-item .imn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-manage-item .del-btn{width:36px;height:44px;border-radius:12px;background:none;color:var(--text-light)}
+.inv-manage-item .del-btn:hover{background:none;color:var(--c-danger)}
+.inv-manage-item.locked{color:var(--text-muted);cursor:help}
+.mg-lock{width:36px;display:inline-flex;justify-content:center;color:var(--text-light)}
+.inv-manage-item.dragging{border:none}
+.inv-manage-item.drop-before{border:none;box-shadow:-4px 0 0 -1px var(--accent)}
+.inv-manage-item.drop-after{border:none;box-shadow:4px 0 0 -1px var(--accent)}
+.mg-add{display:flex;gap:8px;margin-top:14px}
+.mg-add .fi{flex:1;min-width:0}.mg-add .btn{min-height:46px;padding:0 22px}
+.mg-empty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--text-muted);font-size:14px}
+#med-manage-list{max-height:min(380px,46vh);overflow-y:auto}
+.mg-row{display:flex;align-items:center;min-height:60px;padding:9px 0;box-sizing:border-box;background:var(--surface)}
+.mg-row+.mg-row{border-top:1px solid var(--border)}
+.mg-main{flex:1;min-width:0}
+.mg-name{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.mg-sub{font-size:13px;color:var(--text-muted);margin-top:2px}
+.mg-ib{flex:none;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;border:none;background:none;color:var(--text-muted);border-radius:10px;cursor:pointer}
+.mg-ib:hover{color:var(--text)}.mg-ib:disabled{opacity:.25;cursor:default}
+.mg-edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mg-edit .fi{grid-column:span 4;min-width:0}.mg-edit .fi+.fi{grid-column:span 3}.mg-edit .fi.mg-unit{grid-column:span 1;text-align:center;padding-left:4px;padding-right:4px}
+.mg-edit .btn{grid-column:span 2;justify-content:center;min-height:44px}
+#med-add-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.mg-row.med-drop-before{box-shadow:inset 0 3px 0 0 var(--accent)}.mg-row.med-drop-after{box-shadow:inset 0 -3px 0 0 var(--accent)}
+.mg-row.drag-ghost{border:none;border-radius:12px}
+.mg-open{width:100%;min-height:46px;margin-top:10px;border:none;border-radius:12px;background:var(--accent-pale);color:var(--accent);font:600 14px var(--font);cursor:pointer}
+.mg-form-h{display:flex;align-items:center;margin-top:10px;padding-top:6px;border-top:1px solid var(--border);font-size:14px;font-weight:700;min-height:44px}
+@media(max-width:360px){.mg-tabs .ul-tab{font-size:13px;padding:12px 3px}.inv-manage-item{font-size:14px;padding-left:10px}}
+/* 순서 바꾸기 손잡이 */
+.grip{flex:none;font-size:15px;line-height:1;color:var(--text-muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:14px 12px;margin:-14px -4px -14px -12px}.mg-row .grip{margin-left:-4px;margin-right:2px}
+.med-order-row,.inv-manage-item.drag-mode{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lifted{opacity:.35}
+.drag-ghost{position:fixed!important;z-index:9000;margin:0;box-sizing:border-box;pointer-events:none;box-shadow:0 10px 26px rgba(0,0,0,.2)!important;transition:none!important}
 /* 새 버전 알림 (창보다 아래에 두어 입력 중에는 가리지 않음) */
 .upd-bar{position:fixed;right:22px;bottom:22px;z-index:90;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.14);font-size:13.5px;font-weight:600;color:var(--text)}
 .upd-bar[hidden]{display:none}
@@ -1435,35 +1480,23 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 
 <!-- 물품 목록 관리 MODAL -->
 <div class="modal-overlay" id="modal-manage">
-<div class="modal" style="width:500px">
+<div class="modal" style="width:480px">
   <div class="modal-header">
-    <div>
-      <div class="modal-title">물품 목록 관리</div>
-      <div class="modal-sub">물품 번호 추가 · 삭제 (<span class="mini-ic"><svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span> 대여 기록 있는 물품, 삭제 시 이력은 유지됨)</div>
-    </div>
+    <div class="modal-title">물품 목록 관리</div>
     <button class="modal-close" onclick="closeModal('modal-manage')">✕</button>
   </div>
-  <div class="modal-body" style="padding:16px 20px">
-    <!-- 물품 종류 탭 -->
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px" id="manage-tabs"></div>
-    <!-- 현재 목록 -->
-    <div style="font-size:10px;font-weight:700;color:var(--text-muted);font-family:var(--font);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
-      <span>현재 목록 <span id="manage-count" style="color:var(--accent)"></span></span>
-      <button id="drag-mode-btn" class="btn btn-ghost btn-sm" onclick="toggleDragMode()" style="font-size:11px">⇅ 순서 변경</button>
+  <div class="modal-body mg-body">
+    <div class="ul-tabs mg-tabs" id="manage-tabs"></div>
+    <div class="mg-bar">
+      <span class="mg-count" id="manage-count"></span>
+      <span class="mg-hint" id="drag-mode-banner">⠿를 끌어 옮기세요</span>
+      <button id="drag-mode-btn" class="mg-order" onclick="toggleDragMode()">순서 변경</button>
     </div>
-    <div class="drag-mode-banner" id="drag-mode-banner">드래그로 순서를 바꾸세요 — 완료 후 "순서 변경 완료" 클릭</div>
     <div class="inv-manage-grid" id="manage-list"></div>
-    <!-- 추가 입력 -->
-    <div style="border-top:1px solid var(--border);margin-top:4px;padding-top:14px">
-      <div style="font-size:10px;font-weight:700;color:var(--text-muted);font-family:var(--font);margin-bottom:8px">새 번호 추가</div>
-      <div class="inv-add-row">
-        <input class="fi" id="manage-new-num" placeholder="예: A-51 또는 77" style="font-family:var(--font)" onkeydown="if(event.key==='Enter')addItemNum()">
-        <button class="btn btn-primary btn-sm" onclick="addItemNum()">＋ 추가</button>
-      </div>
+    <div class="mg-add">
+      <input class="fi" id="manage-new-num" placeholder="새 번호 (예: A-51)" aria-label="새 번호" onkeydown="if(event.key==='Enter')addItemNum()">
+      <button class="btn btn-primary" onclick="addItemNum()">추가</button>
     </div>
-  </div>
-  <div class="modal-footer">
-    <button class="btn btn-ghost" onclick="closeModal('modal-manage')">닫기</button>
   </div>
 </div>
 </div>
@@ -1472,23 +1505,19 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 <div class="modal-overlay" id="modal-med-manage">
 <div class="modal" style="width:520px">
   <div class="modal-header">
-    <div>
-      <div class="modal-title">의약품 품목 관리</div>
-      <div class="modal-sub">품목 추가 · 삭제 (삭제해도 사용 이력은 그대로 남아요)</div>
-    </div>
+    <div class="modal-title">의약품 품목 관리</div>
     <button class="modal-close" onclick="closeModal('modal-med-manage')">✕</button>
   </div>
-  <div class="modal-body" style="padding:16px 20px">
-    <!-- 현재 품목 목록 -->
-    <div style="font-size:10px;font-weight:700;color:var(--text-muted);font-family:var(--font);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
-      <span>현재 품목 <span id="med-manage-count" style="color:var(--accent)"></span></span>
-      <button id="med-order-btn" class="btn btn-ghost btn-sm" onclick="toggleMedOrderMode()" style="font-size:11px">⇅ 표시 순서 변경</button>
+  <div class="modal-body mg-body">
+    <div class="mg-bar">
+      <span class="mg-count" id="med-manage-count"></span>
+      <span class="mg-hint" id="med-order-banner">⠿를 끌거나 화살표를 누르세요</span>
+      <button id="med-order-btn" class="mg-order" onclick="toggleMedOrderMode()">순서 변경</button>
     </div>
-    <div class="drag-mode-banner" id="med-order-banner">▲▼ 버튼이나 드래그로 순서를 바꾸세요 — 완료 후 "순서 변경 완료" 클릭</div>
-    <div id="med-manage-list" style="display:flex;flex-direction:column;gap:4px;max-height:280px;overflow-y:auto;margin-bottom:14px"></div>
-    <!-- 새 품목 추가 -->
-    <div style="border-top:1px solid var(--border);padding-top:14px">
-      <div style="font-size:10px;font-weight:700;color:var(--text-muted);font-family:var(--font);margin-bottom:10px">새 품목 추가</div>
+    <div id="med-manage-list"></div>
+    <button class="mg-open" id="med-add-open" onclick="toggleMedAddForm(true)">＋ 새 품목 추가</button>
+    <div id="med-add-form" style="display:none">
+      <div class="mg-form-h"><span>새 품목</span><button class="mg-order" onclick="toggleMedAddForm(false)">접기</button></div>
       <div class="form-grid">
         <div class="fg">
           <label>종류 *</label>
@@ -1508,11 +1537,8 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
           <input class="fi" id="med-add-unit" placeholder="예: 정, 개, 매" value="정">
         </div>
       </div>
-      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px" id="med-add-btn" onclick="submitMedAdd()">＋ 품목 추가</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;min-height:46px" id="med-add-btn" onclick="submitMedAdd()">＋ 품목 추가</button>
     </div>
-  </div>
-  <div class="modal-footer">
-    <button class="btn btn-ghost" onclick="closeModal('modal-med-manage')">닫기</button>
   </div>
 </div>
 </div>
@@ -3997,10 +4023,9 @@ function openManageModal(){
 
 function renderManageTabs(){
   document.getElementById('manage-tabs').innerHTML=Object.keys(ITEM_NUMBERS).map(t=>
-    `<div class="inv-tab${t===manageTab?' active':''}" onclick="switchManageTab('${t}')" style="font-size:12px">${ITEM_LABELS[t]}</div>`
+    `<button class="ul-tab${t===manageTab?' active':''}" onclick="switchManageTab('${t}')">${ITEM_LABELS[t]}</button>`
   ).join('');
 }
-
 function switchManageTab(t){
   // 순서 변경 중에 탭을 바꾸면 바뀐 순서를 먼저 저장
   if(_dragMode) toggleDragMode();
@@ -4012,6 +4037,8 @@ function switchManageTab(t){
 
 let _dragMode=false;
 let _dragSrcIdx=null;
+// 마우스가 있는 기기만 브라우저 기본 드래그 사용 (휴대폰은 아래 '손가락으로 순서 바꾸기'로 처리)
+const MOUSE_DRAG=matchMedia('(any-hover:hover) and (any-pointer:fine)').matches;
 let _dragSnap=null; // 순서 변경 시작 전 상태 (되돌리기용)
 
 function toggleDragMode(){
@@ -4020,12 +4047,10 @@ function toggleDragMode(){
   const banner=document.getElementById('drag-mode-banner');
   if(_dragMode){
     _dragSnap=captureNow(`${ITEM_LABELS[manageTab]} 순서 변경`);
-    btn.textContent='순서 변경 완료';
-    btn.style.background='var(--accent)';btn.style.color='white';btn.style.borderColor='var(--accent)';
+    btn.textContent='완료';btn.classList.add('on');
     if(banner) banner.style.display='block';
   }else{
-    btn.textContent='⇅ 순서 변경';
-    btn.style.background='';btn.style.color='';btn.style.borderColor='';
+    btn.textContent='순서 변경';btn.classList.remove('on');
     if(banner) banner.style.display='none';
     // 순서가 실제로 바뀐 경우에만 저장 + 되돌리기 기록 (변경 '전' 상태를 기록)
     const changed=_dragSnap&&JSON.stringify(_dragSnap.ITEM_NUMBERS)!==JSON.stringify(ITEM_NUMBERS);
@@ -4044,45 +4069,36 @@ function toggleDragMode(){
 
 function renderManageList(){
   const nums=ITEM_NUMBERS[manageTab];
-  document.getElementById('manage-count').textContent=`(${nums.length}개)`;
+  document.getElementById('manage-count').textContent=`${nums.length}개`;
   // 대여중·미납·납부완료 상태인 물품 번호 집합 (삭제 불가)
   const lockedNums=new Set(rentals.filter(r=>r.item===manageTab&&(['renting','unpaid','unpaid_paid'].includes(r.status)||isOpenLostPaid(r))).map(r=>String(r.itemNum)));
-  // 고장·분실 기록만 있는 물품 번호 집합 (삭제 가능, 경고 표시)
-  const hasHistoryNums=new Set(rentals.filter(r=>r.item===manageTab).map(r=>String(r.itemNum)));
 
   if(!nums.length){
-    document.getElementById('manage-list').innerHTML='<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">등록된 물품 없음</div>';
+    document.getElementById('manage-list').innerHTML='<div class="mg-empty">등록된 물품이 없습니다</div>';
     return;
   }
 
   document.getElementById('manage-list').innerHTML=nums.map((n,i)=>{
     const key=String(n);
     const locked=lockedNums.has(key);
-    const hasHistory=hasHistoryNums.has(key);
     if(_dragMode){
       // 드래그 모드: 삭제 버튼 숨기고 드래그 핸들 표시
-      return `<div class="inv-manage-item drag-mode" draggable="true"
+      return `<div class="inv-manage-item drag-mode" draggable="${MOUSE_DRAG}"
         data-idx="${i}"
         ondragstart="onDragStart(event,${i})"
         ondragover="onDragOver(event)"
         ondrop="onDrop(event,${i})"
         ondragend="onDragEnd(event)"
         ondragleave="onDragLeave(event)">
-        <span style="font-size:14px;opacity:.5;cursor:grab">⠿</span>
+        <span class="grip">⠿</span>
         <span class="imn">${esc(n)}</span>
       </div>`;
     }
     // 잠긴 번호: 마우스를 올리거나(PC) 누르면(휴대폰) 잠금 이유와 푸는 방법을 토스트로 안내
     const lockEv=locked?`onmouseenter="showLockToast('${esc(escJs(key))}')" onclick="showLockToast('${esc(escJs(key))}',true)"`:'';
-    const statusIcon=locked
-      ?`<span ${lockEv} style="opacity:.55;cursor:help;display:inline-flex">${ICO.lock}</span>`
-      :hasHistory?`<span title="대여 기록 있음" style="opacity:.45;display:inline-flex">${ICO.clock}</span>`:'';
-    const delBtn=locked
-      ?`<span ${lockEv} style="width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;opacity:.3;font-size:11px;cursor:not-allowed">✕</span>`
-      :`<button class="del-btn" onclick="deleteItemNum('${esc(escJs(key))}')" title="삭제">✕</button>`;
-    return `<div class="inv-manage-item">
-      <span class="imn">${esc(n)}</span>${statusIcon}${delBtn}
-    </div>`;
+    return locked
+      ?`<div class="inv-manage-item locked" ${lockEv}><span class="imn">${esc(n)}</span><span class="mg-lock">${ICO.lock}</span></div>`
+      :`<div class="inv-manage-item"><span class="imn">${esc(n)}</span><button class="del-btn" onclick="deleteItemNum('${esc(escJs(key))}')" title="삭제" aria-label="${esc(n)} 삭제">${ICO.x}</button></div>`;
   }).join('');
 }
 
@@ -4164,16 +4180,17 @@ function onDragEnd(e){
 // 물품 번호 순서 변경 — 드래그 중 목록 위·아래 끝에 가까우면 자동 스크롤
 let _invScrollTimer=null,_invScrollSpeed=0;
 function _invStopScroll(){_invScrollSpeed=0;clearInterval(_invScrollTimer);_invScrollTimer=null;}
-(function(){
-  const box=document.getElementById('manage-list');
-  box.addEventListener('dragover',e=>{
+function _invEdgeScroll(e){
     if(!_dragMode||_dragSrcIdx===null)return;
-    const b=box.getBoundingClientRect(),edge=48;
+    const box=document.getElementById('manage-list'),b=box.getBoundingClientRect(),edge=48;
     _invScrollSpeed=e.clientY>b.bottom-edge?Math.ceil((e.clientY-(b.bottom-edge))/4):e.clientY<b.top+edge?-Math.ceil(((b.top+edge)-e.clientY)/4):0;
     if(_invScrollSpeed&&!_invScrollTimer){
       _invScrollTimer=setInterval(()=>{if(!_invScrollSpeed){_invStopScroll();return;}box.scrollTop+=_invScrollSpeed;},16);
     }
-  });
+}
+(function(){
+  const box=document.getElementById('manage-list');
+  box.addEventListener('dragover',_invEdgeScroll);
   box.addEventListener('dragleave',e=>{if(!box.contains(e.relatedTarget))_invScrollSpeed=0;});
   box.addEventListener('drop',()=>_invStopScroll());
 })();
@@ -5275,32 +5292,40 @@ function openMedManageModal(){
   ['med-add-cat','med-add-name'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('med-add-qty').value='0';
   document.getElementById('med-add-unit').value='정';
+  toggleMedAddForm(false);
   openModal('modal-med-manage');
+}
+function toggleMedAddForm(on){
+  document.getElementById('med-add-form').style.display=on?'block':'none';
+  document.getElementById('med-add-open').style.display=on?'none':'';
+  if(on)document.getElementById('med-add-btn').scrollIntoView({block:'nearest'});
 }
 
 function renderMedManageList(){
   if(_medOrderMode){_renderMedOrderList();return;}
   const list=[...medItems]; // 실제 표시 순서 그대로
-  document.getElementById('med-manage-count').textContent=`(${list.length}개)`;
+  document.getElementById('med-manage-count').textContent=`${list.length}개`;
   document.getElementById('med-manage-list').innerHTML=list.length
     ? list.map(m=>{
-        const delBtn=`<button class="btn btn-danger btn-sm" onclick="deleteMedItem('${esc(escJs(m.id))}')">삭제</button>`;
-        return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-size:12px;">
-          <span id="med-cat-view-${esc(m.id)}" style="font-size:11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0">${esc(m.cat)}</span>
-          <input id="med-cat-edit-${esc(m.id)}" class="fi" list="med-cat-datalist" title="종류" style="display:none;width:90px;flex-shrink:0;padding:4px 8px;font-size:12px" value="${esc(m.cat)}"
-            onkeydown="if(event.key==='Enter')saveMedName('${esc(escJs(m.id))}');if(event.key==='Escape'){event.preventDefault();cancelMedName('${esc(escJs(m.id))}')}">
-          <span id="med-name-view-${esc(m.id)}" style="font-weight:600;flex:1">${esc(m.name)}</span>
-          <input id="med-name-edit-${esc(m.id)}" class="fi" title="품명" style="display:none;flex:1;min-width:0;padding:4px 8px;font-size:12px" value="${esc(m.name)}"
-            onkeydown="if(event.key==='Enter')saveMedName('${esc(escJs(m.id))}');if(event.key==='Escape'){event.preventDefault();cancelMedName('${esc(escJs(m.id))}')}">
-          <span id="med-qty-view-${esc(m.id)}" style="font-family:var(--font);font-size:11px;color:var(--text-muted);flex-shrink:0">${m.qty}${esc(medUnit(m))}</span>
-          <input id="med-unit-edit-${esc(m.id)}" class="fi" title="단위" style="display:none;width:52px;flex-shrink:0;padding:4px 6px;font-size:12px;text-align:center" value="${esc(medUnit(m))}"
-            onkeydown="if(event.key==='Enter')saveMedName('${esc(escJs(m.id))}');if(event.key==='Escape'){event.preventDefault();cancelMedName('${esc(escJs(m.id))}')}">
-          <button class="btn btn-ghost btn-sm" onclick="startMedNameEdit('${esc(escJs(m.id))}')" id="med-edit-btn-${esc(m.id)}" title="이름·종류·단위 수정" aria-label="이름·종류·단위 수정">${ICO.edit}</button>
-          <button class="btn btn-primary btn-sm" onclick="saveMedName('${esc(escJs(m.id))}')" id="med-save-btn-${esc(m.id)}" style="display:none">저장</button>
-          ${delBtn}
+        const id=esc(m.id),js=esc(escJs(m.id));
+        const keys=`onkeydown="if(event.key==='Enter')saveMedName('${js}');if(event.key==='Escape'){event.preventDefault();cancelMedName('${js}')}"`;
+        return `<div class="mg-row">
+          <div class="mg-main">
+            <div class="mg-name" id="med-name-view-${id}">${esc(m.name)}</div>
+            <div class="mg-sub"><span id="med-cat-view-${id}">${esc(m.cat)}</span><span id="med-qty-view-${id}"> · ${m.qty}${esc(medUnit(m))}</span></div>
+            <div class="mg-edit">
+              <input id="med-name-edit-${id}" class="fi" title="품명" aria-label="품명" style="display:none" value="${esc(m.name)}" ${keys}>
+              <input id="med-cat-edit-${id}" class="fi" list="med-cat-datalist" title="종류" aria-label="종류" style="display:none" value="${esc(m.cat)}" ${keys}>
+              <input id="med-unit-edit-${id}" class="fi mg-unit" title="단위" aria-label="단위" style="display:none" value="${esc(medUnit(m))}" ${keys}>
+              <button class="btn btn-ghost" onclick="cancelMedName('${js}')" id="med-cancel-btn-${id}" style="display:none">취소</button>
+              <button class="btn btn-primary" onclick="saveMedName('${js}')" id="med-save-btn-${id}" style="display:none">저장</button>
+            </div>
+          </div>
+          <button class="mg-ib" onclick="startMedNameEdit('${js}')" id="med-edit-btn-${id}" title="수정" aria-label="${esc(m.name)} 수정">${ICO.edit}</button>
+          <button class="mg-ib" onclick="deleteMedItem('${js}')" id="med-del-btn-${id}" title="삭제" aria-label="${esc(m.name)} 삭제">${ICO.trash}</button>
         </div>`;
       }).join('')
-    : '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">등록된 품목 없음</div>';
+    : '<div class="mg-empty">등록된 품목이 없습니다</div>';
 }
 
 // ── 의약품 표시 순서 변경 ──
@@ -5313,12 +5338,10 @@ function toggleMedOrderMode(){
   const banner=document.getElementById('med-order-banner');
   if(_medOrderMode){
     _medOrderSnap=captureNow('의약품 표시 순서 변경');
-    btn.textContent='순서 변경 완료';
-    btn.style.background='var(--accent)';btn.style.color='white';btn.style.borderColor='var(--accent)';
+    btn.textContent='완료';btn.classList.add('on');
     if(banner)banner.style.display='block';
   }else{
-    btn.textContent='⇅ 표시 순서 변경';
-    btn.style.background='';btn.style.color='';btn.style.borderColor='';
+    btn.textContent='순서 변경';btn.classList.remove('on');
     if(banner)banner.style.display='none';
     _saveMedOrder();
   }
@@ -5351,17 +5374,14 @@ function moveMed(idx,dir){
   document.querySelector(`#med-manage-list [data-mi="${to}"]`)?.scrollIntoView({block:'nearest'});
 }
 function _renderMedOrderList(){
-  document.getElementById('med-manage-count').textContent=`(${medItems.length}개)`;
-  const arrow='background:var(--surface2);border:1px solid var(--border);border-radius:5px;width:26px;height:24px;cursor:pointer;font-size:11px;color:var(--text);flex-shrink:0';
+  document.getElementById('med-manage-count').textContent=`${medItems.length}개`;
+  const chev=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   document.getElementById('med-manage-list').innerHTML=medItems.map((m,i)=>`
-    <div class="med-order-row" data-mi="${i}" draggable="true" ondragstart="_medDragIdx=${i};this.style.opacity='.35';event.dataTransfer.effectAllowed='move'" ondragend="this.style.opacity='';_medDragEnd()"
-      style="display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--accent);border-radius:7px;background:var(--drag-mode-bg);font-size:12px;cursor:grab">
-      <span style="opacity:.5">⠿</span>
-      <span style="font-family:var(--font);font-size:10px;color:var(--text-muted);width:18px">${i+1}</span>
-      <span style="font-size:11px;color:var(--text-muted);white-space:nowrap;flex-shrink:0">${esc(m.cat)}</span>
-      <span style="font-weight:600;flex:1">${esc(m.name)}</span>
-      <button style="${arrow}" onclick="moveMed(${i},-1)" ${i===0?'disabled':''} title="위로">▲</button>
-      <button style="${arrow}" onclick="moveMed(${i},1)" ${i===medItems.length-1?'disabled':''} title="아래로">▼</button>
+    <div class="med-order-row mg-row" data-mi="${i}" draggable="${MOUSE_DRAG}" ondragstart="_medDragIdx=${i};this.style.opacity='.35';event.dataTransfer.effectAllowed='move'" ondragend="this.style.opacity='';_medDragEnd()">
+      <span class="grip">⠿</span>
+      <div class="mg-main"><div class="mg-name">${esc(m.name)}</div><div class="mg-sub">${esc(m.cat)}</div></div>
+      <button class="mg-ib" onclick="moveMed(${i},-1)" ${i===0?'disabled':''} title="위로" aria-label="위로">${chev('m6 15 6-6 6 6')}</button>
+      <button class="mg-ib" onclick="moveMed(${i},1)" ${i===medItems.length-1?'disabled':''} title="아래로" aria-label="아래로">${chev('m6 9 6 6 6-6')}</button>
     </div>`).join('');
 }
 // 드래그 중: 마우스 위치로 '들어갈 자리'를 계산해 선으로 표시 + 목록 끝에 가까우면 자동 스크롤
@@ -5410,12 +5430,73 @@ function _medDragEnd(){
   box.addEventListener('dragleave',e=>{if(!box.contains(e.relatedTarget)){_medScrollSpeed=0;_medClearMarks();}});
 })();
 
+// ══ 손가락으로 순서 바꾸기 ══ ⠿ 손잡이를 끌면 이동, 다른 곳을 밀면 목록 스크롤
+(function(){
+  let d=null;
+  const fake=t=>({clientX:t.clientX,clientY:t.clientY,preventDefault(){},dataTransfer:{}});
+  // 물품 목록: 손가락에서 가장 가까운 (보이는) 칸을 찾아 앞·뒤 자리 표시
+  const over=()=>{
+    const e=fake(d.pt);
+    if(d.med){_medDragOver(e);return;}
+    const b=d.box.getBoundingClientRect(),y=Math.max(b.top,Math.min(b.bottom,e.clientY));
+    let el=null,best=Infinity;
+    for(const it of d.box.children){
+      const r=it.getBoundingClientRect();
+      if(r.bottom<b.top||r.top>b.bottom)continue;
+      const dx=Math.max(r.left-e.clientX,0,e.clientX-r.right),dy=Math.max(r.top-y,0,y-r.bottom),far=dy*1000+dx; // 줄을 먼저 맞추고 그 줄에서 가까운 칸
+      if(far<best){best=far;el=it;}
+    }
+    if(el){d.over=el;d.x=e.clientX;onDragOver({...e,currentTarget:el});}
+    _invEdgeScroll(e);
+  };
+  const end=drop=>{
+    const s=d;if(!s)return;
+    if(drop&&s.moved){
+      over();
+      if(s.med)_medDropHandler(fake(s.pt));
+      else if(s.over)onDrop({...fake(s.pt),clientX:s.x,currentTarget:s.over},+s.over.dataset.idx);
+      buzz(12);
+    }
+    d=null;s.ghost.remove();s.row.classList.remove('lifted');
+    if(s.med)_medDragEnd();else{_clearDropIndicators();_dragSrcIdx=null;_invStopScroll();}
+  };
+  ['manage-list','med-manage-list'].forEach(id=>{
+    const box=document.getElementById(id),med=id==='med-manage-list';
+    box.addEventListener('touchstart',e=>{
+      const grip=e.target.closest('.grip');
+      if(d){end(false);return;} // 두 번째 손가락이 닿으면 취소
+      if(!grip||e.touches.length!==1)return;
+      e.preventDefault();
+      const row=grip.closest('.med-order-row,.inv-manage-item'),r=row.getBoundingClientRect(),t=e.touches[0];
+      const ghost=row.cloneNode(true);
+      ghost.classList.add('drag-ghost');ghost.removeAttribute('draggable');
+      Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+      document.body.appendChild(ghost);
+      row.classList.add('lifted');
+      if(med)_medDragIdx=+row.dataset.mi;else _dragSrcIdx=+row.dataset.idx;
+      d={med,box,row,ghost,x0:t.clientX,y0:t.clientY,pt:{clientX:t.clientX,clientY:t.clientY}};
+      buzz(12);
+    },{passive:false});
+    box.addEventListener('touchmove',e=>{
+      if(!d)return;
+      if(e.cancelable)e.preventDefault();
+      const t=e.touches[0];d.pt={clientX:t.clientX,clientY:t.clientY};
+      if(!d.moved&&Math.hypot(t.clientX-d.x0,t.clientY-d.y0)<6)return;
+      d.moved=true;
+      d.ghost.style.transform=`translate(${t.clientX-d.x0}px,${t.clientY-d.y0}px) scale(1.04)`;
+      over();
+    },{passive:false});
+    box.addEventListener('touchend',()=>end(true));
+    box.addEventListener('touchcancel',()=>end(false));
+  });
+})();
+
 // ✏️ 수정 모드: 종류·품명·단위 입력칸 표시
 function _medEditToggle(id,on){
   const g=k=>document.getElementById(`med-${k}-${id}`);
-  ['cat-view','name-view','qty-view','edit-btn'].forEach(k=>{const el=g(k);if(el)el.style.display=on?'none':'';});
+  ['cat-view','name-view','qty-view','edit-btn','del-btn'].forEach(k=>{const el=g(k);if(el)el.style.display=on?'none':'';});
   ['cat-edit','name-edit','unit-edit'].forEach(k=>{const el=g(k);if(el)el.style.display=on?'block':'none';});
-  const sv=g('save-btn');if(sv)sv.style.display=on?'':'none';
+  ['cancel-btn','save-btn'].forEach(k=>{const el=g(k);if(el)el.style.display=on?'':'none';});
 }
 function startMedNameEdit(id){
   _medEditToggle(id,true);
@@ -5704,7 +5785,7 @@ function setNavSlot(i){document.querySelector('.mobile-nav-inner').style.setProp
       if(e.touches.length!==1||innerWidth>768)return;
       const t=e.target;
       if(!t.closest('.modal-header')){
-        if(t.closest('[draggable=true]')||(t===document.activeElement&&t.matches('input,textarea')))return; // 순서 변경·글자 선택 중
+        if(t.closest('[draggable]')||(t===document.activeElement&&t.matches('input,textarea')))return; // 순서 변경·글자 선택 중
         for(let el=t;el;el=el===panel?null:el.parentElement){
           if(el.scrollTop)return; // 스크롤된 상태 (아이폰에서 튕기는 중이면 음수)
           // 창 안에 따로 스크롤되는 목록·글상자에서는 창을 끌지 않음 (목록을 넘길 때 창이 같이 흔들림)
