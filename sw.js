@@ -29,8 +29,9 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;  // 외부(Firebase·CDN·폰트)는 그대로 통과
 
   // 같은 출처: 네트워크 우선, 실패 시 캐시
+  // no-cache: 서버의 10분 보관(max-age=600) 설정과 관계없이 열 때마다 최신인지 서버에 확인 (안 바뀌었으면 다시 받지 않음)
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
