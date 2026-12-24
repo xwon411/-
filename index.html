@@ -947,7 +947,10 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 @media(max-width:768px){#med-bottom-grid>*{min-width:0}}
 .fg.off{opacity:.45}
 .inv-manage-grid{height:min(320px,40vh);align-content:start}
-.modal{overscroll-behavior:contain}
+/* 창과 창 안 목록: 끝에서 고무줄처럼 튕기거나 옆으로 밀리지 않게 */
+.modal,.inv-manage-grid,#med-manage-list{overscroll-behavior:none;overflow-x:hidden}
+.inv-manage-grid,#med-manage-list{touch-action:pan-y}
+#med-manage-list>*{flex-shrink:0}
 @media(max-width:768px){body.lock{overflow:hidden}}
 .toast-wrap,.toast{pointer-events:none}.toast-act{pointer-events:auto}
 /* 입력칸은 기기 기본 글꼴: 웹 글꼴은 글자 조각을 그때그때 내려받아 입력 중에 끊길 수 있음 */
@@ -5690,7 +5693,11 @@ function setNavSlot(i){document.querySelector('.mobile-nav-inner').style.setProp
       const t=e.target;
       if(!t.closest('.modal-header')){
         if(t.closest('[draggable=true]')||(t===document.activeElement&&t.matches('input,textarea')))return; // 순서 변경·글자 선택 중
-        for(let el=t;el;el=el===panel?null:el.parentElement)if(el.scrollTop>0)return;
+        for(let el=t;el;el=el===panel?null:el.parentElement){
+          if(el.scrollTop)return; // 스크롤된 상태 (아이폰에서 튕기는 중이면 음수)
+          // 창 안에 따로 스크롤되는 목록·글상자에서는 창을 끌지 않음 (목록을 넘길 때 창이 같이 흔들림)
+          if(el!==panel&&el.scrollHeight-el.clientHeight>1&&/auto|scroll/.test(getComputedStyle(el).overflowY))return;
+        }
       }
       d={x:e.touches[0].clientX,y:e.touches[0].clientY,t:e.timeStamp,dy:0};
     },{passive:true});
