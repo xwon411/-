@@ -929,17 +929,18 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .ms-item.touch-down{background:var(--side-hover)}
 .mnav-item:is(:active,.touch-down) .ic{transform:scale(.83);transition-duration:45ms}
 /* 아이폰: 버튼 위에 투명한 스위치를 겹쳐 기본 햅틱이 나게 함 */
-/* 클래스를 새로 쓰는 버튼에서도 스위치가 버튼 밖으로 나가지 않도록 :has로 기준을 잡음 */
-:where(.tap-target,:has(>.action-touch)){position:relative}
+/* 스위치가 버튼 밖으로 나가지 않게. 클래스는 다시 쓰이며 지워질 수 있어 속성으로 표시 (:has는 입력할 때마다 다시 계산돼 느림) */
+:where([data-tap]){position:relative}
 .action-touch{display:block;position:absolute;inset:0;margin:0;padding:0;border-radius:inherit;z-index:2;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .action-touch input{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none}
 :disabled>.action-touch{display:none}
 @media(max-width:768px){.bl-foot .bl-actions{flex:1 0 100%;flex-wrap:nowrap}.bl-foot .bl-actions .btn{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;justify-content:center;white-space:nowrap}.bl-foot>.btn-primary{flex:1 0 100%;margin-left:0;justify-content:center;min-height:42px}}
 /* 선택에 따라 칸이 생겼다 사라지면 버튼이 밀려 잘못 눌리므로, 자리는 두고 흐리게만 */
-.fg:has(>.fi:disabled){opacity:.45}
+.fg.off{opacity:.45}
 .inv-manage-grid{height:min(320px,40vh);align-content:start}
 .modal{overscroll-behavior:contain}
-@media(max-width:768px){body:has(.modal-overlay.open,.more-sheet-bg.open){overflow:hidden}}
+@media(max-width:768px){body.lock{overflow:hidden}}
+.toast-wrap,.toast{pointer-events:none}.toast-act{pointer-events:auto}
 .toast-act{margin-left:auto;flex:none;border:none;border-radius:9px;background:var(--accent-pale);color:var(--accent);font:700 13px var(--font);padding:8px 12px;cursor:pointer}
 #sms-body{resize:vertical;line-height:1.5}
 .sms-send{display:flex;gap:8px;margin-top:4px}.sms-send .btn{flex:1;justify-content:center;min-height:42px}
@@ -1040,7 +1041,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <div class="section-header">
       <div class="section-title">전체 내역</div>
       <div class="section-actions">
-        <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="s-search" placeholder="이름, 연락처 검색" oninput="_invNumFilter='';renderRentals(true)"></div>
+        <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="s-search" placeholder="이름, 연락처 검색" oninput="afterTyping('rentals',()=>{_invNumFilter='';renderRentals(true)},200)"></div>
         <select class="flt" id="s-item" onchange="_invNumFilter='';renderRentals(true)">
           <option value="">전체 물품</option>
           <option value="umbrella">약속우산</option><option value="charger">충전기</option>
@@ -1139,7 +1140,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <div class="section-header">
       <div class="section-title">필터</div>
       <div class="section-actions">
-        <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="bl-search" placeholder="이름, 연락처, 학부" oninput="renderBlacklist()" style="width:180px"></div>
+        <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="bl-search" placeholder="이름, 연락처, 학부" oninput="afterTyping('bl',renderBlacklist,200)" style="width:180px"></div>
         <select class="flt" id="bl-filter" onchange="renderBlacklist()">
           <option value="">전체 사유</option><option value="unpaid">미납</option><option value="long">장기미납 (기한 후 7일 이상)</option><option value="lost">분실</option><option value="broken">고장</option>
         </select>
@@ -1161,7 +1162,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
       <div class="section-header">
         <div class="section-title">필터</div>
         <div class="section-actions">
-          <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="bl-history-search" placeholder="이름, 연락처, 학부" oninput="renderBlHistory()" style="width:180px"></div>
+          <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="bl-history-search" placeholder="이름, 연락처, 학부" oninput="afterTyping('blh',renderBlHistory,200)" style="width:180px"></div>
           <select class="flt" id="bl-history-day" onchange="renderBlHistory()">
             <option value="">전체 요일</option>
             <option value="1">월요일</option><option value="2">화요일</option><option value="3">수요일</option>
@@ -1307,8 +1308,8 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
   <div class="modal-header"><div><div class="modal-title">대여 등록</div></div><button class="modal-close" onclick="closeModal('modal-rental')">✕</button></div>
   <div class="modal-body">
     <div class="form-grid">
-      <div class="fg" style="position:relative"><label>이름 *</label><input class="fi" id="f-name" placeholder="홍길동" autocomplete="off" oninput="checkRestriction();showSuggest('name')" onkeydown="suggestKey(event)" onfocus="showSuggest('name')" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-name"></div></div>
-      <div class="fg" style="position:relative"><label>전화번호 *</label><input class="fi" id="f-phone" placeholder="010-0000-0000" autocomplete="off" inputmode="numeric" oninput="fmtPhone(this);checkRestriction();showSuggest('phone')" onkeydown="suggestKey(event)" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-phone"></div></div>
+      <div class="fg" style="position:relative"><label>이름 *</label><input class="fi" id="f-name" placeholder="홍길동" autocomplete="off" oninput="afterTyping('rental',()=>{checkRestriction();showSuggest('name')})" onkeydown="suggestKey(event)" onfocus="showSuggest('name')" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-name"></div></div>
+      <div class="fg" style="position:relative"><label>전화번호 *</label><input class="fi" id="f-phone" placeholder="010-0000-0000" autocomplete="off" inputmode="numeric" oninput="fmtPhone(this);afterTyping('rental',()=>{checkRestriction();showSuggest('phone')})" onkeydown="suggestKey(event)" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-phone"></div></div>
       <div class="fg full"><div class="r-warn" id="r-warn"></div></div>
       <div class="fg full"><label>학부 *</label><select class="fi" id="f-dept"><option value="">-- 학부 선택 --</option></select></div>
       <div class="fg full">
@@ -2936,12 +2937,15 @@ function openRentalModal(){
   selItemType='';
   ['f-name','f-phone','f-note'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-dept').value='';
-  const ns=document.getElementById('f-item-num');ns.innerHTML='<option value="">물품을 먼저 선택해주세요</option>';ns.disabled=true;
+  const ns=document.getElementById('f-item-num');ns.innerHTML='<option value="">물품을 먼저 선택해주세요</option>';ns.disabled=true;document.getElementById('item-num-wrap').classList.add('off');
   document.querySelectorAll('.item-type-btn').forEach(b=>b.className='item-type-btn');
   const w=document.getElementById('r-warn');if(w){w.style.display='none';w.textContent='';}
   hideSuggest();
   openModal('modal-rental');
 }
+// 글자를 칠 때마다 전체 기록을 훑으면 입력이 밀리므로, 잠깐 멈췄을 때 한 번만 실행
+const _typeTimers={};
+function afterTyping(key,fn,ms=140){clearTimeout(_typeTimers[key]);_typeTimers[key]=setTimeout(fn,ms);}
 function checkRestriction(){
   const name=document.getElementById('f-name').value.trim();
   const phone=document.getElementById('f-phone').value.trim();
@@ -3039,13 +3043,13 @@ function selectItemType(t){
   sel.innerHTML=nums.length
     ?'<option value="" selected>-- 번호 선택 --</option>'+nums.map(n=>{const u=busy.has(String(n));return `<option value="${esc(n)}"${u?' disabled':''}>${esc(n)}${u?' (대여중)':''}</option>`;}).join('')
     :'<option value="" disabled selected>대여 가능 물품 없음</option>';
-  sel.disabled=false;
+  sel.disabled=false;document.getElementById('item-num-wrap').classList.remove('off');
 }
 function fmtPhone(el){
   let v=el.value.replace(/\D/g,'').slice(0,11);
   if(v.length>=8)v=v.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
   else if(v.length>=4)v=v.replace(/(\d{3})(\d+)/,'$1-$2');
-  el.value=v;
+  if(el.value!==v)el.value=v;
 }
 async function submitRental(){
   const name=document.getElementById('f-name').value.trim();
@@ -3126,16 +3130,20 @@ function openStatusModal(id){
       return `<div class="s5-opt${r.status===v?' sel-'+v:''}" data-v="${v}" onclick="pickStatus('${v}')"><i class="s5-dot" style="background:${c}"></i>${SHORT[v]||s.l}</div>`;}).join('')+
     `</div></div>`).join('');
   document.getElementById('f-status-note').value=r.note||'';
-  document.getElementById('f-return-date').disabled=r.status!=='returned';
+  setReturnDate(r.status==='returned');
   // 반납일이 없으면 칸을 비움 (이전에 연 기록의 값이 남지 않도록)
   if(r.returnDate){const _d=new Date(r.returnDate);document.getElementById('f-return-date').value=new Date(_d.getTime()-_d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
   else document.getElementById('f-return-date').value='';
   openModal('modal-status');
 }
+function setReturnDate(on){
+  document.getElementById('f-return-date').disabled=!on;
+  document.getElementById('return-date-wrap').classList.toggle('off',!on);
+}
 function pickStatus(v){
   selStatus=v;
   document.querySelectorAll('.s5-opt').forEach(el=>el.className='s5-opt'+(el.dataset.v===v?' sel-'+v:''));
-  document.getElementById('f-return-date').disabled=v!=='returned';
+  setReturnDate(v==='returned');
 }
 async function applyStatus(){
   const r=rentals.find(x=>x.id===editId);if(!r)return;
@@ -4302,7 +4310,10 @@ function undoOption(){
 }
 function toast(msg,type='inf',action=null){
   const c=document.getElementById('toasts');
-  const el=document.createElement('div');el.className=`toast ${type}`;
+  // 알림이 쌓여 화면을 가리지 않게: 같은 알림은 하나만, 전체는 3개까지
+  [...c.children].filter(x=>x.dataset.msg===msg).forEach(x=>x.remove());
+  while(c.children.length>2)c.firstElementChild.remove();
+  const el=document.createElement('div');el.className=`toast ${type}`;el.dataset.msg=msg;
   el.innerHTML=`<span class="t-ic">${type==='ok'?ICO.check:type==='err'?ICO.x:ICO.info}</span><span>${esc(msg)}</span>`;
   if(action){
     const b=document.createElement('button');b.className='toast-act';b.textContent=action.label;
@@ -5547,7 +5558,7 @@ function bindTapSwitch(el){
   };
   label.onclick=e=>{e.stopPropagation();if(e.target===label&&pending===null)pending=setTimeout(run,0);};
   label.firstChild.onchange=run;
-  el.classList.add('tap-target');el.append(label);
+  el.dataset.tap='';el.append(label);
 }
 function moveUnderline(tab,old){
   if(!old||!tab||reduceMotion.matches)return;
@@ -5631,6 +5642,8 @@ function setNavSlot(i){document.querySelector('.mobile-nav-inner').style.setProp
     const pos=x?el.scrollLeft:el.scrollTop,max=x?el.scrollWidth-el.clientWidth:el.scrollHeight-el.clientHeight,d=x?dx:dy;
     return max>1&&(d>0?pos>0:pos<max-1);
   };
+  const lockBg=new MutationObserver(()=>document.body.classList.toggle('lock',!!document.querySelector(OPEN)));
+  document.querySelectorAll('.modal-overlay,.more-sheet-bg').forEach(el=>lockBg.observe(el,{attributes:true,attributeFilter:['class']}));
   let bg=null;
   document.addEventListener('touchstart',e=>{
     bg=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,root:e.target.closest?.(OPEN)}:null;
