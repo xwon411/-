@@ -1018,6 +1018,35 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .sms-acc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted)}.sms-acc b{flex:1;min-width:0;font-weight:600;color:var(--text)}
 .sms-hint{font-size:12px;color:var(--text-muted);line-height:1.5}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.modal,.toast{animation:none!important}}
+/* ═════════ 분실물 관리 ═════════ */
+.lf-tools{display:flex;gap:8px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.lf-tools .search-wrap{flex:1;min-width:0}.lf-tools .search-wrap input{width:100%;font-size:14px}
+.lf-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.lf-row{display:flex;align-items:center;gap:13px;width:100%;padding:13px 20px;border:none;border-bottom:1px solid var(--border);background:none;color:var(--text);font-family:var(--font);text-align:left;cursor:pointer;position:relative}
+.lf-row:hover{background:var(--side-hover)}
+.lf-ph{flex:none;width:60px;height:60px;border-radius:13px;background:var(--bg);color:var(--text-light);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lf-ph img{width:100%;height:100%;object-fit:cover}.lf-ph svg{width:22px;height:22px}
+.lf-m{flex:1;min-width:0}
+.lf-n{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lf-s{font-size:13px;color:var(--text-muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lf-r{flex:none;text-align:right;font-size:12.5px;color:var(--text-muted);line-height:1.6;font-variant-numeric:tabular-nums}
+.lf-r .late{color:#b42318;font-weight:700}
+.lf-photo{width:100%;max-height:300px;object-fit:contain;border-radius:14px;background:var(--bg);display:block;margin-bottom:14px}
+.lf-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0;font-size:14px;line-height:1.5}
+.lf-dl dt{color:var(--text-muted)}.lf-dl dd{margin:0;overflow-wrap:anywhere;font-weight:500}
+.lf-dl hr{grid-column:1/-1;width:100%;border:none;border-top:1px solid var(--border);margin:4px 0}
+.lf-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+.lf-form .fg.full{grid-column:1/-1}.lf-form .fg{min-width:0}
+.lf-chips{display:flex;flex-wrap:wrap;gap:7px}
+.lf-pick{display:flex;gap:8px}
+.lf-pick label{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:12px;background:var(--accent-pale);color:var(--accent);font-size:14px!important;cursor:pointer;position:relative}
+.lf-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.lf-prev{position:relative}.lf-prev img{width:100%;height:190px;object-fit:contain;background:var(--bg);border-radius:14px;display:block}
+.lf-prev button{position:absolute;top:10px;right:10px}
+.lf-tip{font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-top:2px}
+.lf-done{text-align:center;padding:18px 0 10px}
+.lf-done b{display:block;font-size:40px;letter-spacing:-.03em;color:var(--accent);line-height:1.2;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.lf-tools{padding:12px 14px}.lf-list{grid-template-columns:minmax(0,1fr)}.lf-row{padding:13px 14px}.lf-list .lf-row:last-child{border-bottom:none}.st-chips.lf-cats{margin:0;padding:12px 14px;border-bottom:1px solid var(--border)}}
 </style>
 </head>
 <body>
@@ -1064,6 +1093,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <div class="nav-item" onclick="showPage('blacklist')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>대여제한시스템 <span class="nav-badge" id="badge-bl" style="display:none">0</span></div>
     <div class="nav-item" onclick="showPage('stats')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>통계</div>
     <div class="nav-item" onclick="showPage('medicine')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>의약품 관리 <span class="nav-badge" id="badge-med" style="display:none">0</span></div>
+    <div class="nav-item" onclick="showPage('lost')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M9.2 9a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.2M11 14.6v.01"/></svg><span>분실물 관리</span></div>
     <div class="nav-item" id="nav-rental-btn" onclick="openRentalModal()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>대여 등록</div>
   </nav>
   <div class="sidebar-clock">
@@ -1295,6 +1325,21 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 </div>
 
 <!-- MEDICINE PAGE -->
+<!-- ══ 분실물 관리 ══ -->
+<div class="page" id="page-lost">
+  <div class="page-header"><div><div class="page-title">분실물 관리</div><div class="page-sub">등록하면 몇 분 안에 학생용 분실물 사이트에 나타납니다</div></div>
+    <button class="btn btn-primary" onclick="openLostAdd()">＋ 분실물 등록</button></div>
+  <div class="ul-tabs">
+    <button id="lf-tab-keep" class="ul-tab active" onclick="switchLostTab('keep')">보관중</button>
+    <button id="lf-tab-done" class="ul-tab" onclick="switchLostTab('done')">처리 완료</button>
+  </div>
+  <div class="section">
+    <div class="lf-tools"><div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="lf-q" placeholder="물품명, 장소, 특징, 번호" aria-label="분실물 검색" oninput="renderLost()"></div></div>
+    <div class="st-chips lf-cats" id="lf-cats"></div>
+    <div class="lf-list" id="lf-list"></div>
+  </div>
+</div>
+
 <div class="page" id="page-medicine">
   <div class="page-header">
     <div><div class="page-title">의약품 관리</div><div class="page-sub">재고 현황 및 사용 이력</div></div>
@@ -1501,6 +1546,61 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 </div>
 </div>
 
+<!-- 분실물 등록 -->
+<div class="modal-overlay" id="modal-lost-add">
+<div class="modal" style="width:480px">
+  <div class="modal-header"><div class="modal-title">분실물 등록</div><button class="modal-close" onclick="closeModal('modal-lost-add')">✕</button></div>
+  <div class="modal-body" id="lf-add-form">
+    <div class="lf-form">
+      <div class="fg full"><label>사진</label>
+        <div class="lf-pick" id="lf-pick">
+          <label>촬영하기<input type="file" accept="image/*" capture="environment" onchange="pickLostPhoto(this)"></label>
+          <label>앨범에서 선택<input type="file" accept="image/*" onchange="pickLostPhoto(this)"></label>
+        </div>
+        <div class="lf-prev" id="lf-prev" style="display:none"><img id="lf-prev-img" alt="등록할 사진"><button class="btn btn-ghost btn-sm" onclick="setLostPhoto('')">사진 빼기</button></div>
+        <div class="lf-tip">사진은 학생들에게 공개됩니다. 이름, 학번, 카드번호가 보이지 않게 찍어주세요.</div>
+      </div>
+      <div class="fg full"><label>물품명 *</label><input class="fi" id="lf-name" maxlength="60" placeholder="예: 검정 반지갑" autocomplete="off"></div>
+      <div class="fg full"><label>분류 *</label><div class="lf-chips" id="lf-cat"></div></div>
+      <div class="fg"><label>습득일 *</label><input class="fi" id="lf-found" type="date"></div>
+      <div class="fg"><label>습득장소 *</label><input class="fi" id="lf-place" maxlength="60" placeholder="예: 200동 1층" list="lf-places" autocomplete="off"><datalist id="lf-places"></datalist></div>
+      <div class="fg full"><label>특징</label><input class="fi" id="lf-feature" maxlength="300" placeholder="색, 브랜드 등" autocomplete="off"><div class="lf-tip">특징도 학생들에게 공개됩니다. 주인 확인에 쓸 내용은 적지 마세요.</div></div>
+      <div class="fg"><label>등록한 사람 *</label><input class="fi" id="lf-by" maxlength="40" placeholder="집행부원 이름" autocomplete="off"></div>
+      <div class="fg"><label>습득자 연락처</label><input class="fi" id="lf-finder" maxlength="60" placeholder="선택 (비공개)" autocomplete="off"></div>
+    </div>
+  </div>
+  <div class="modal-body" id="lf-add-done" style="display:none"><div class="lf-done">등록했습니다<b id="lf-new-id"></b><div class="lf-tip">물품에 이 번호를 붙여 보관해주세요.<br>학생용 사이트에는 몇 분 안에 나타납니다.</div></div></div>
+  <div class="modal-footer"><button class="btn btn-ghost" id="lf-add-close" onclick="closeModal('modal-lost-add')">취소</button><button class="btn btn-primary" id="lf-add-btn" onclick="submitLostAdd()">등록</button></div>
+</div>
+</div>
+
+<!-- 분실물 상세 -->
+<div class="modal-overlay" id="modal-lost">
+<div class="modal" style="width:460px">
+  <div class="modal-header"><div><div class="modal-title" id="lf-d-title"></div><div class="modal-sub" id="lf-d-sub"></div></div><button class="modal-close" onclick="closeModal('modal-lost')">✕</button></div>
+  <div class="modal-body" id="lf-d-body"></div>
+  <div class="modal-footer" id="lf-d-foot"></div>
+</div>
+</div>
+
+<!-- 분실물 처리 (반환·이관·폐기) -->
+<div class="modal-overlay" id="modal-lost-proc">
+<div class="modal" style="width:460px">
+  <div class="modal-header"><div><div class="modal-title" id="lf-p-title"></div><div class="modal-sub" id="lf-p-sub"></div></div><button class="modal-close" onclick="closeModal('modal-lost-proc')">✕</button></div>
+  <div class="modal-body"><div class="lf-form">
+    <div class="fg full" id="lf-p-kind"><label>처리 방법 *</label><div class="lf-chips" id="lf-p-status"></div></div>
+    <div class="fg lf-ret"><label>수령자 이름 *</label><input class="fi" id="lf-p-to" maxlength="40" autocomplete="off"></div>
+    <div class="fg lf-ret"><label>수령자 연락처 *</label><input class="fi" id="lf-p-phone" maxlength="40" inputmode="tel" autocomplete="off"></div>
+    <div class="fg full lf-ret"><label>본인확인 방법 *</label><div class="lf-chips" id="lf-p-method"></div></div>
+    <div class="fg lf-ret"><label>반환일 *</label><input class="fi" id="lf-p-date" type="date"></div>
+    <div class="fg" id="lf-p-staff-w"><label>처리한 사람 *</label><input class="fi" id="lf-p-staff" maxlength="40" placeholder="집행부원 이름" autocomplete="off"></div>
+    <div class="fg full"><label>비고</label><input class="fi" id="lf-p-note" maxlength="300" autocomplete="off"></div>
+    <div class="fg full lf-tip">이름과 연락처는 관리대장에만 저장되고 학생들에게 공개되지 않습니다.</div>
+  </div></div>
+  <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-lost-proc')">취소</button><button class="btn btn-primary" id="lf-p-btn" onclick="submitLostProc()"></button></div>
+</div>
+</div>
+
 <!-- 의약품 품목 관리 모달 -->
 <div class="modal-overlay" id="modal-med-manage">
 <div class="modal" style="width:520px">
@@ -1694,12 +1794,13 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <button class="ms-item" id="mnav-blacklist" onclick="toggleMoreSheet(false);showPage('blacklist')"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg><span>대여제한시스템</span><span class="ms-badge" id="mbadge-bl" style="display:none">0</span></button>
     <button class="ms-item" id="mnav-stats" onclick="toggleMoreSheet(false);showPage('stats')"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>통계</span></button>
     <button class="ms-item" id="mnav-medicine" onclick="toggleMoreSheet(false);showPage('medicine')"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg><span>의약품 관리</span><span class="ms-badge" id="mbadge-med" style="display:none">0</span></button>
+    <button class="ms-item" id="mnav-lost" onclick="toggleMoreSheet(false);showPage('lost')"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M9.2 9a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.2M11 14.6v.01"/></svg><span>분실물 관리</span></button>
     <div class="ms-sep"></div>
     <button class="ms-item" onclick="toggleMoreSheet(false);openNoticeModal()"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>학생 페이지 안내 수정</span></button>
     <button class="ms-item" id="mob-logout-btn" onclick="toggleMoreSheet(false);authLogout()"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span>로그아웃</span></button>
   </div>
 </div>
-<button class="fab" onclick="openRentalModal()" aria-label="대여 등록"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+<button class="fab" onclick="fabAction()" aria-label="대여 등록"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
 
 <script>
 // ══ DATA ══
@@ -2300,6 +2401,7 @@ async function _loadLatest(){
   _lastLoadAt=Date.now();
 }
 async function refreshData(){
+  if(_shownPage==='lost')loadLost();
   const btn=document.getElementById('refresh-btn');
   const mobBtn=document.getElementById('mob-refresh-btn');
   if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span><span>불러오는 중...</span>';}
@@ -4313,19 +4415,21 @@ function showPage(id){
   document.querySelectorAll('.nav-item,.mnav-item,.ms-item').forEach(n=>n.classList.remove('active'));
   const pageEl=document.getElementById('page-'+id),pageChanged=_shownPage!==id;
   pageEl.classList.add('active');
-  const L={dashboard:'대시보드',rentals:'대여 현황',inventory:'물품 현황',unpaid:'이상 물품',blacklist:'대여제한시스템',stats:'통계',medicine:'의약품 관리'};
+  const L={dashboard:'대시보드',rentals:'대여 현황',inventory:'물품 현황',unpaid:'이상 물품',blacklist:'대여제한시스템',stats:'통계',medicine:'의약품 관리',lost:'분실물 관리'};
   [...document.querySelectorAll('.nav-item')].find(n=>n.textContent.includes(L[id]||''))?.classList.add('active');
   const mn=document.getElementById('mnav-'+id);if(mn)mn.classList.add('active');
   document.getElementById('mob-title').textContent={dashboard:'대여 관리',blacklist:'대여 제한'}[id]||L[id];
   setNavSlot(Math.max(0,['dashboard','rentals','inventory','unpaid'].indexOf(id)+1||5)-1);
   if(pageChanged){_shownPage=id;if(innerWidth<=768)scrollTo(0,0);motion(pageEl,[{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],170);}
   // 하단 메뉴에 없는 페이지(대여제한·통계·의약품)는 '더보기'에 표시
-  if(['blacklist','stats','medicine'].includes(id))document.getElementById('mnav-more')?.classList.add('active');
+  document.querySelector('.fab').setAttribute('aria-label',id==='lost'?'분실물 등록':'대여 등록');
+  if(['blacklist','stats','medicine','lost'].includes(id))document.getElementById('mnav-more')?.classList.add('active');
   if(id==='rentals')renderRentals();
   if(id==='inventory')renderInventory();
   if(id==='unpaid'){renderUnpaid();switchUnpaidTab(1);}
   if(id==='blacklist'){renderBlacklist();if(_blTab==='history')renderBlHistory();}
   if(id==='stats')renderStats();
+  if(id==='lost')loadLost();
   if(id==='medicine'){renderMedicine();renderMedLog();renderMedStats();}
   updateStats();
 }
@@ -5646,6 +5750,211 @@ async function clearMedLog(){
 
 // ══ 터치 효과·햅틱 (야구 앱 INNING과 같은 방식) ══
 // 안드로이드: navigator.vibrate / 아이폰: 버튼 위에 겹친 스위치(input switch)의 기본 햅틱
+// ══ 분실물 관리 ══ 관리대장 시트(Apps Script 서버)에 등록·처리. 학생용 lost.html은 그 시트를 읽음
+const LOST_API='https://script.google.com/macros/s/AKfycbwVYBrpcjMyj9l4vABY_nbtQk30xvwFzU4gI0SumjcGznO-EC5BiCMzO5G9ctxf-Ji1/exec'; // Apps Script 배포 주소 (https://script.google.com/macros/s/…/exec)
+const LF_CATS=['전자기기','지갑·카드','신분증','가방','의류','필기구·문구','도서','우산','기타'];
+const LF_METHODS=['학생증','모바일 학생증','신분증'];
+const LF_ENDS=['본부 이관','폐기·기증'];
+let lfItems=null,lfKeepDays=0,lfTab='keep',lfCat='',lfOpen=null,lfBusy=false,lfErrMsg='';
+let lfPhoto='',lfNewCat='',lfRid='',lfProc=null,lfPhotoSeq=0;
+const lfEl=id=>document.getElementById(id);
+const lfToday=()=>{const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;};
+const lfDate=s=>s?s.replace(/-/g,'.'):'—';
+const lfImg=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
+const lfKeeping=x=>x.status==='보관중';
+
+async function lfCall(action,data={}){
+  const err=(code,msg)=>Object.assign(new Error(msg),{code});
+  if(!LOST_API)throw err('SETUP','분실물 서버가 아직 연결되지 않았습니다');
+  const a=await ensureAuth();
+  if(a==='offline')throw err('NET','인터넷 연결을 확인해주세요');
+  if(a!==true){onAuthLost();throw err('AUTH','다시 로그인해주세요');}
+  // 헤더를 따로 넣지 않아야 Apps Script가 다른 사이트의 요청을 받음
+  const send=async()=>{
+    try{return await (await fetch(LOST_API,{method:'POST',body:JSON.stringify({...data,action,token:_idToken})})).json();}
+    catch(e){throw err('NET','서버에 연결하지 못했습니다. 잠시 뒤 다시 해주세요');}
+  };
+  let r=await send();
+  if(!r.ok&&r.code==='AUTH'&&(await authRefresh())===true)r=await send();
+  if(!r.ok)throw err(r.code,r.message);
+  return r.data;
+}
+
+// 보관 기한: 운영 기준에 보관 일수가 있으면 그 값, 없으면 규정대로 습득일부터 3개월
+function lfDue(x){
+  const [y,m,d]=(x.found||'').split('-').map(Number);
+  if(!y)return null;
+  if(lfKeepDays)return new Date(y,m-1,d+lfKeepDays);
+  const last=new Date(y,m+3,0).getDate(); // 11월 30일 + 3개월 → 2월 말일
+  return new Date(y,m+2,Math.min(d,last));
+}
+function lfLeft(x){const due=lfDue(x);if(!due)return null;const n=new Date();return Math.round((due-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);}
+
+async function loadLost(){
+  if(lfBusy)return;
+  lfBusy=true;lfErrMsg='';renderLost();
+  try{const r=await lfCall('list');lfItems=r.items;lfKeepDays=r.keepDays;}
+  catch(e){lfErrMsg=e.message;if(lfItems)toast(e.message,'err');}
+  lfBusy=false;renderLost();
+}
+function switchLostTab(t){lfTab=t;lfCat='';renderLost();}
+function setLostCat(c){lfCat=lfCat===c?'':c;renderLost();}
+function renderLost(){
+  const all=lfItems||[],pool=all.filter(x=>lfKeeping(x)===(lfTab==='keep'));
+  const nKeep=all.filter(lfKeeping).length;
+  lfEl('lf-tab-keep').textContent=lfItems?`보관중 ${nKeep}`:'보관중';
+  lfEl('lf-tab-done').textContent=lfItems?`처리 완료 ${all.length-nKeep}`:'처리 완료';
+  lfEl('lf-tab-keep').classList.toggle('active',lfTab==='keep');
+  lfEl('lf-tab-done').classList.toggle('active',lfTab==='done');
+  const cats=LF_CATS.filter(c=>pool.some(x=>x.cat===c));
+  lfEl('lf-cats').style.display=cats.length>1?'':'none';
+  lfEl('lf-cats').innerHTML=[['','전체'],...cats.map(c=>[c,c])].map(([v,l])=>`<button class="st-chip${lfCat===v?' active':''}" onclick="setLostCat('${v}')">${l}</button>`).join('');
+  const box=lfEl('lf-list'),msg=t=>`<div class="mg-empty">${t}</div>`;
+  if(!lfItems){box.innerHTML=msg(lfErrMsg?`${esc(lfErrMsg)}<br><button class="btn btn-ghost" style="margin-top:14px" onclick="loadLost()">다시 시도</button>`:'불러오는 중…');return;}
+  const q=lfEl('lf-q').value.trim().toLowerCase();
+  const list=pool.filter(x=>(!lfCat||x.cat===lfCat)&&(!q||[x.id,x.name,x.place,x.feature,x.cat,x.to].join(' ').toLowerCase().includes(q))).reverse();
+  box.innerHTML=list.length?list.map(x=>{
+    const left=lfLeft(x);
+    const r=lfKeeping(x)?(left!==null&&left<0?'<span class="late">기한 지남</span>':left!==null&&left<=7?`<span class="late">${left?left+'일 남음':'오늘까지'}</span>`:lfDate(x.found).slice(5)):esc(x.status);
+    return `<button class="lf-row" onclick="openLost('${esc(x.id)}')"><span class="lf-ph">${x.photo?`<img src="${esc(lfImg(x.photo,200))}" alt="" loading="lazy" onerror="this.remove()">`:ICO.box}</span>
+      <span class="lf-m"><div class="lf-n">${esc(x.name)}</div><div class="lf-s">${esc(x.place)} · ${esc(x.cat)}</div></span>
+      <span class="lf-r">${esc(x.id)}<br>${r}</span></button>`;
+  }).join(''):msg(q||lfCat?'찾는 물품이 없습니다':lfTab==='keep'?'보관 중인 분실물이 없습니다':'처리한 분실물이 없습니다');
+}
+
+// ── 상세 ──
+function openLost(id){
+  const x=lfItems.find(i=>i.id===id);if(!x)return;
+  lfOpen=id;
+  lfEl('lf-d-title').textContent=x.name;lfEl('lf-d-sub').textContent=`${x.id} · ${x.status}`;
+  const left=lfLeft(x),due=lfDue(x),row=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+  const dueTxt=due&&lfKeeping(x)?`${due.getFullYear()}.${p2(due.getMonth()+1)}.${p2(due.getDate())} (${left<0?`${-left}일 지남`:left?`${left}일 남음`:'오늘까지'})`:'';
+  const proc=row('반환일',x.date&&lfDate(x.date))+row('수령자',x.to)+row('연락처',x.phone)+row('본인확인',x.method)+row('처리한 사람',x.staff)+row('비고',x.note);
+  lfEl('lf-d-body').innerHTML=(x.photo?`<img class="lf-photo" src="${esc(lfImg(x.photo,1000))}" alt="${esc(x.name)} 사진" onerror="this.remove()">`:'')
+    +`<dl class="lf-dl">${row('분류',x.cat)}${row('습득일',lfDate(x.found))}${row('습득장소',x.place)}${row('특징',x.feature)}${row('보관 기한',dueTxt)}${row('등록한 사람',x.by)}${row('습득자 연락처',x.finder)}${proc?'<hr>'+proc:''}</dl>`;
+  lfEl('lf-d-foot').innerHTML=lfKeeping(x)
+    ?'<button class="btn btn-ghost" onclick="openLostProc(false)">이관·폐기</button><button class="btn btn-primary" onclick="openLostProc(true)">주인에게 반환</button>'
+    :'<button class="btn btn-ghost" onclick="restoreLost()">보관중으로 되돌리기</button>';
+  openModal('modal-lost');
+}
+
+// ── 등록 ──
+function lfChips(box,list,val,fn){lfEl(box).innerHTML=list.map(v=>`<button type="button" class="st-chip${v===val?' active':''}" onclick="${fn}('${v}')">${v}</button>`).join('');}
+function pickLostCat(c){lfNewCat=c;lfChips('lf-cat',LF_CATS,c,'pickLostCat');}
+function openLostAdd(){
+  if(!isOnline())return;
+  // 저장하지 못하고 닫은 내용은 남겨 두고, 등록을 마친 뒤에만 비움
+  if(!lfRid||lfEl('lf-add-done').style.display!=='none'){
+    lfRid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+    ['lf-name','lf-place','lf-feature','lf-finder'].forEach(i=>lfEl(i).value='');
+    lfEl('lf-found').value=lfToday();setLostPhoto('');pickLostCat('');
+    lfEl('lf-by').value=localStorage.getItem('lf_staff')||'';
+  }
+  lfEl('lf-found').max=lfToday();
+  lfEl('lf-places').innerHTML=[...new Set((lfItems||[]).map(x=>x.place).reverse())].slice(0,20).map(p=>`<option value="${esc(p)}">`).join('');
+  lfAddDone(false);openModal('modal-lost-add');
+}
+function lfAddDone(on){
+  lfEl('lf-add-form').style.display=on?'none':'';lfEl('lf-add-done').style.display=on?'':'none';
+  lfEl('lf-add-close').textContent=on?'닫기':'취소';
+  const b=lfEl('lf-add-btn');b.textContent=on?'하나 더 등록':'등록';b.onclick=on?openLostAdd:submitLostAdd;
+}
+function setLostPhoto(d){
+  lfPhotoSeq++;lfPhoto=d;
+  lfEl('lf-pick').style.display=d?'none':'';lfEl('lf-prev').style.display=d?'':'none';
+  if(d)lfEl('lf-prev-img').src=d;else lfEl('lf-prev-img').removeAttribute('src');
+}
+// 올리기 전에 줄여서 JPEG로 다시 저장 (용량을 줄이고 사진 속 위치 정보도 없앰)
+async function pickLostPhoto(input){
+  const f=input.files[0];input.value='';
+  if(!f)return;
+  const seq=++lfPhotoSeq,url=URL.createObjectURL(f);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    if(seq===lfPhotoSeq)setLostPhoto(c.toDataURL('image/jpeg',.82));
+  }catch(e){toast('이 사진은 열 수 없습니다. 다른 사진을 골라주세요','err');}
+  finally{URL.revokeObjectURL(url);}
+}
+async function lfSaving(btn,label,fn){
+  if(btn.disabled)return;
+  const old=btn.textContent;btn.disabled=true;btn.textContent=label;
+  try{await fn(()=>{btn.disabled=false;btn.textContent=old;});}
+  catch(e){toast(e.message,'err');if(e.code==='CONFLICT'){closeModal('modal-lost-proc');closeModal('modal-lost');loadLost();}}
+  finally{if(btn.disabled){btn.disabled=false;btn.textContent=old;}}
+}
+function submitLostAdd(){
+  const v=i=>lfEl(i).value.trim();
+  const d={rid:lfRid,name:v('lf-name'),cat:lfNewCat,found:v('lf-found'),place:v('lf-place'),feature:v('lf-feature'),by:v('lf-by'),finder:v('lf-finder'),photo:lfPhoto};
+  const miss=!d.name?'물품명을':!d.cat?'분류를':!d.found?'습득일을':!d.place?'습득장소를':!d.by?'등록한 사람을':'';
+  if(miss){toast(`${miss} 입력해주세요`,'err');return;}
+  if(d.found>lfToday()){toast('습득일이 오늘보다 뒤입니다','err');return;}
+  if(!isOnline())return;
+  return lfSaving(lfEl('lf-add-btn'),'등록하는 중…',async release=>{
+    const r=await lfCall('add',d);
+    localStorage.setItem('lf_staff',d.by);
+    if(lfItems&&!lfItems.some(x=>x.id===r.id))lfItems.push({id:r.id,at:lfToday(),found:d.found,place:d.place,name:d.name,cat:d.cat,feature:d.feature,photo:r.photo,by:d.by,finder:d.finder,status:'보관중',date:'',to:'',phone:'',method:'',staff:'',note:''});
+    renderLost();release();
+    lfEl('lf-new-id').textContent=r.id;lfAddDone(true);
+    if(r.warn)toast(r.warn,'err');else buzz(16);
+  });
+}
+
+// ── 반환·이관·폐기 ──
+function pickLostStatus(s){lfProc.status=s;lfChips('lf-p-status',LF_ENDS,s,'pickLostStatus');}
+function pickLostMethod(m){lfProc.method=m;lfChips('lf-p-method',LF_METHODS,m,'pickLostMethod');}
+function openLostProc(ret){
+  const x=lfItems.find(i=>i.id===lfOpen);if(!x||!isOnline())return;
+  lfProc={ret,status:ret?'반환완료':'',method:''};
+  lfEl('lf-p-title').textContent=ret?'주인에게 반환':'이관·폐기';lfEl('lf-p-sub').textContent=`${x.id} · ${x.name}`;
+  lfEl('lf-p-kind').style.display=ret?'none':'';
+  document.querySelectorAll('#modal-lost-proc .lf-ret').forEach(e=>e.style.display=ret?'':'none');
+  lfEl('lf-p-staff-w').classList.toggle('full',!ret);
+  if(!ret)pickLostStatus('');pickLostMethod('');
+  ['lf-p-to','lf-p-phone'].forEach(i=>lfEl(i).value='');
+  lfEl('lf-p-note').value=x.note;lfEl('lf-p-date').value=lfEl('lf-p-date').max=lfToday();
+  lfEl('lf-p-staff').value=localStorage.getItem('lf_staff')||'';
+  lfEl('lf-p-btn').textContent=ret?'반환 완료':'처리하기';
+  closeModal('modal-lost');openModal('modal-lost-proc');
+}
+async function lfSetStatus(x,d){
+  const r={date:'',to:'',phone:'',method:'',staff:'',note:'',...d};
+  await lfCall('update',{id:x.id,prev:x.status,...r});
+  Object.assign(x,r);renderLost();
+}
+function submitLostProc(){
+  const x=lfItems.find(i=>i.id===lfOpen),v=i=>lfEl(i).value.trim();if(!x)return;
+  const d={status:lfProc.status,staff:v('lf-p-staff'),note:v('lf-p-note')};
+  if(lfProc.ret)Object.assign(d,{to:v('lf-p-to'),phone:v('lf-p-phone'),method:lfProc.method,date:v('lf-p-date')});
+  const miss=!d.status?'처리 방법을':lfProc.ret&&!d.to?'수령자 이름을':lfProc.ret&&!d.phone?'수령자 연락처를':lfProc.ret&&!d.method?'본인확인 방법을':lfProc.ret&&!d.date?'반환일을':!d.staff?'처리한 사람을':'';
+  if(miss){toast(`${miss} 입력해주세요`,'err');return;}
+  if(!isOnline())return;
+  return lfSaving(lfEl('lf-p-btn'),'저장하는 중…',async()=>{
+    const old=x.note;
+    await lfSetStatus(x,d);
+    localStorage.setItem('lf_staff',d.staff);
+    closeModal('modal-lost-proc');
+    toast(`${x.name} ${d.status} 처리했습니다`,'ok',{label:'되돌리기',fn:()=>lfRestore(x,old)});
+  });
+}
+async function lfRestore(x,note){
+  try{await lfSetStatus(x,{status:'보관중',note});toast(`${x.name} 보관중으로 되돌렸습니다`,'ok');return true;}
+  catch(e){toast(e.message,'err');if(e.code==='CONFLICT')loadLost();return false;}
+}
+async function restoreLost(){
+  const x=lfItems.find(i=>i.id===lfOpen);if(!x||!isOnline())return;
+  if(!confirm(`${x.id} ${x.name}을(를) 보관중으로 되돌릴까요?\n\n학생용 사이트에 다시 나타나고, 수령자 이름·연락처 등 처리 기록은 지워집니다.`))return;
+  const b=lfEl('lf-d-foot').querySelector('button');
+  if(b.disabled)return;
+  b.disabled=true;
+  if(await lfRestore(x,x.note))closeModal('modal-lost');
+  b.disabled=false;
+}
+// 휴대폰의 ＋ 버튼: 분실물 화면에서는 분실물 등록
+function fabAction(){_shownPage==='lost'?openLostAdd():openRentalModal();}
+
 const TAP_SEL='button,[onclick]';
 const TAP_SKIP='.modal-overlay,.more-sheet-bg,.modal,.action-touch';
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
