@@ -952,6 +952,18 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .inv-manage-grid,#med-manage-list{touch-action:pan-y}
 #med-manage-list>*{flex-shrink:0}
 @media(max-width:768px){body.lock{overflow:hidden}}
+/* 새 버전 알림 (창보다 아래에 두어 입력 중에는 가리지 않음) */
+.upd-bar{position:fixed;right:22px;bottom:22px;z-index:90;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.14);font-size:13.5px;font-weight:600;color:var(--text)}
+.upd-bar[hidden]{display:none}
+.upd-bar>span{flex:1;margin-right:8px}
+.upd-bar button{border:none;border-radius:10px;font:600 13px var(--font);padding:10px 14px;cursor:pointer;background:none;color:var(--text-muted)}
+.upd-bar .upd-go{background:var(--accent);color:#fff;font-weight:700}
+.upd-bar button:disabled{opacity:.6}
+.upd-bar:not([hidden])~.toast-wrap{bottom:88px}
+@media(max-width:768px){
+  .upd-bar{left:14px;right:14px;bottom:calc(86px + env(safe-area-inset-bottom))}
+  .upd-bar:not([hidden])~.toast-wrap{bottom:calc(152px + env(safe-area-inset-bottom))}
+}
 .toast-wrap,.toast{pointer-events:none}.toast-act{pointer-events:auto}
 /* 입력칸은 기기 기본 글꼴: 웹 글꼴은 글자 조각을 그때그때 내려받아 입력 중에 끊길 수 있음 */
 @media(max-width:768px){input,textarea,.fi,.search-wrap input{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Roboto,'Noto Sans KR',sans-serif!important}}
@@ -5767,6 +5779,41 @@ document.getElementById('pwa-install-btn').addEventListener('click',async()=>{
 window.addEventListener('appinstalled',()=>{document.getElementById('pwa-banner').style.display='none';});
 </script>
 <div id="saving-indicator"><span class="spin"></span>저장 중...</div>
+<div class="upd-bar" id="upd-bar" role="status" hidden><span>새 버전이 있습니다</span><button type="button" id="upd-later">나중에</button><button type="button" class="upd-go" id="upd-go">업데이트</button></div>
 <div class="toast-wrap" id="toasts"></div>
+<script>
+// ══ 새 버전 알림 ══ 지금 열린 페이지의 배포 시각과 서버의 배포 시각을 비교 (내용은 받지 않고 시각만 확인)
+(()=>{
+  const bar=document.getElementById('upd-bar'),go=document.getElementById('upd-go'),url=location.href.split('#')[0];
+  let mine=Date.parse(document.lastModified)||0,last=0,quietUntil=0;
+  if(Math.abs(Date.now()-mine)<5000)mine=0; // 배포 시각을 모르면 처음 확인한 값을 기준으로 삼음
+  async function check(){
+    const now=Date.now();
+    if(document.hidden||!navigator.onLine||!bar.hidden||now<quietUntil||now-last<60*1000)return;
+    last=now;
+    try{
+      const r=await fetch(url,{method:'HEAD',cache:'no-store'});
+      const t=r.ok?Date.parse(r.headers.get('Last-Modified')||''):0;
+      if(!t)return;
+      if(!mine){mine=t;return;}
+      if(t-mine>1000)bar.hidden=false;
+    }catch(e){}
+  }
+  document.getElementById('upd-later').onclick=()=>{bar.hidden=true;quietUntil=Date.now()+60*60*1000;}; // 1시간 뒤 다시 알림
+  go.onclick=async()=>{
+    if(_opLock||_historyBusy||_medSaving){toast('저장이 끝난 뒤 다시 눌러주세요','err');return;}
+    go.disabled=true;
+    try{
+      const r=await fetch(url,{cache:'reload'}); // 휴대폰에 받아둔 예전 페이지를 새것으로 바꾼 뒤 다시 열기
+      if(!r.ok)throw new Error(r.status);
+      await r.text();
+      location.reload();
+    }catch(e){go.disabled=false;toast('업데이트하지 못했습니다. 인터넷 연결을 확인해주세요','err');}
+  };
+  setTimeout(check,3000);
+  setInterval(check,5*60*1000);
+  document.addEventListener('visibilitychange',check);
+})();
+</script>
 </body>
 </html>
