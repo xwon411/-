@@ -538,7 +538,7 @@ button,input,select,textarea{font-family:var(--font)}
 .today-b b{font-size:13px;color:var(--text);margin-left:4px;font-weight:500}
 .today-b .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 @media(max-width:768px){.today-b{gap:12px;padding:9px 12px}}
-/* 신규 등재 알약 (대시보드 요약 띠 / 대여 제한 제목 옆) */
+/* 문자 미발송 알약 (대시보드 요약 띠 / 대여 제한 제목 옆) */
 .pt-nu{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#b42318;background:#fff1ef;border:1px solid #f6d5d0;border-radius:20px;padding:3px 10px;cursor:pointer;font-family:var(--font);white-space:nowrap}
 .pt-nu i{width:6px;height:6px;border-radius:50%;background:#dc2626;display:inline-block}
 .pt-nu.on{background:#c42020;color:#fff;border-color:#c42020}.pt-nu.on i{background:#fff}
@@ -936,6 +936,14 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 :disabled>.action-touch{display:none}
 @media(max-width:768px){.bl-foot .bl-actions{flex:1 0 100%;flex-wrap:nowrap}.bl-foot .bl-actions .btn{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;justify-content:center;white-space:nowrap}.bl-foot>.btn-primary{flex:1 0 100%;margin-left:0;justify-content:center;min-height:42px}}
 /* 선택에 따라 칸이 생겼다 사라지면 버튼이 밀려 잘못 눌리므로, 자리는 두고 흐리게만 */
+.inv-empty{grid-column:1/-1;padding:14px 0;text-align:center;font-size:13px;color:var(--text-muted)}
+/* 물품 현황: 개수를 누르면 그 상태만 보기 */
+.inv-cnt{padding-top:6px;gap:2px 6px}
+.ic-btn{border:none;border-radius:999px;background:none;color:inherit;font:500 12.5px var(--font);padding:9px 9px;margin:0 -2px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.ic-btn:disabled{cursor:default;opacity:.55}
+.ic-btn.on{background:var(--accent);color:#fff}.ic-btn.on b{color:#fff}
+@media(max-width:768px){.inv-cnt{flex-wrap:nowrap;gap:0}.ic-btn{padding:9px 7px;margin:0}}
+@media(max-width:350px){.ic-btn{padding:9px 4px;font-size:11.5px}.ic-btn b{margin-left:2px}.mnav-item{font-size:9.5px;letter-spacing:-.4px}}
 .fg.off{opacity:.45}
 .inv-manage-grid{height:min(320px,40vh);align-content:start}
 .modal{overscroll-behavior:contain}
@@ -991,7 +999,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <div class="nav-item active" onclick="showPage('dashboard')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>대시보드</div>
     <div class="nav-item" onclick="showPage('rentals')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg>대여 현황</div>
     <div class="nav-item" onclick="showPage('inventory')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>물품 현황</div>
-    <div class="nav-item" onclick="showPage('unpaid')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>물품 관리 <span class="nav-badge" id="badge-unpaid">0</span></div>
+    <div class="nav-item" onclick="showPage('unpaid')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>이상 물품 <span class="nav-badge" id="badge-unpaid">0</span></div>
     <div class="nav-item" onclick="showPage('blacklist')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>대여제한시스템 <span class="nav-badge" id="badge-bl" style="display:none">0</span></div>
     <div class="nav-item" onclick="showPage('stats')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>통계</div>
     <div class="nav-item" onclick="showPage('medicine')"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>의약품 관리 <span class="nav-badge" id="badge-med" style="display:none">0</span></div>
@@ -1050,7 +1058,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
           <option value="calculator">공학용 계산기</option><option value="multitap">멀티탭</option><option value="heatpack">찜질팩</option>
         </select>
         <select class="flt" id="s-status" onchange="_invNumFilter='';renderRentals(true)">
-          <option value="active" selected>처리완료 제외</option>
+          <option value="active" selected>진행 중</option>
           <option value="">전체 상태</option>
           <option value="renting">대여중</option>
           <option value="returned">반납완료</option>
@@ -1102,7 +1110,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 
 <!-- UNPAID / 물품관리 -->
 <div class="page" id="page-unpaid">
-  <div class="page-header"><div><div class="page-title">물품 관리</div><div class="page-sub">미납 · 고장 · 분실 내역 및 물품 이상 현황</div></div></div>
+  <div class="page-header"><div><div class="page-title">이상 물품</div><div class="page-sub">미납 · 고장 · 분실 내역 및 물품 이상 현황</div></div></div>
 
   <!-- 모바일 섹션 탭 -->
   <div class="unpaid-mobile-tabs">
@@ -1635,7 +1643,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <button class="mnav-item active" id="mnav-dashboard" onclick="showPage('dashboard')"><span class="mico"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>홈</button>
     <button class="mnav-item" id="mnav-rentals" onclick="showPage('rentals')"><span class="mico"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></span>대여</button>
     <button class="mnav-item" id="mnav-inventory" onclick="showPage('inventory')"><span class="mico"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>물품</button>
-    <button class="mnav-item" id="mnav-unpaid" onclick="showPage('unpaid')"><span class="mico"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg></span>미납<span class="mbadge" id="mbadge-unpaid" style="display:none">0</span></button>
+    <button class="mnav-item" id="mnav-unpaid" onclick="showPage('unpaid')"><span class="mico"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg></span>이상 물품<span class="mbadge" id="mbadge-unpaid" style="display:none">0</span></button>
     <button class="mnav-item" id="mnav-more" onclick="toggleMoreSheet()"><span class="mico"><svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span>더보기<span class="mbadge" id="mbadge-more" style="display:none">0</span></button>
   </div>
 </nav>
@@ -2453,7 +2461,7 @@ function renderTodaySum(rentingCnt,bad){
     <button class="${bad?'w':''}" onclick="showPage('unpaid')" title="미납 · 고장 · 분실">확인 필요<b>${bad}</b></button>`;
   _renderNuPills();
 }
-// 신규 등재 — 대여 제한 건(미납·분실)마다, 그 건에 대한 문자 기록이 없는 것 (대여 제한 카드의 문자 상태와 같은 기준)
+// 문자 미발송 — 대여 제한 건(미납·분실)마다, 그 건에 대한 문자 기록이 없는 것 (대여 제한 카드의 문자 상태와 같은 기준)
 //  · 새 기록(ids 있음): 그 건의 id가 들어 있어야 보낸 걸로 침
 //  · 예전 기록(ids 없음): 그 건을 빌린 뒤에 보냈으면 보낸 걸로 침
 // 문자 기록 저장 / 납부 / 반납으로 미납이 풀리면 빠짐. 안 보내면 다음 날에도 계속 남음
@@ -2471,14 +2479,14 @@ function _recSmsInfo(r){
 function newUnpaidRecs(){
   return rentals.filter(r=>isBL(r)&&r.date&&!_recSmsInfo(r).lastSent); // 미납·분실·고장 (물품 종류 무관)
 }
-let _blNewOnly=false; // 대여 제한: 신규 등재만 보기
+let _blNewOnly=false; // 대여 제한: 문자 미발송만 보기
 function _renderNuPills(){
   const n=newUnpaidRecs().length;
   if(!n)_blNewOnly=false;
   const d=document.getElementById('today-nu');
-  if(d){d.style.display=n?'':'none';d.innerHTML=`<i></i>신규 등재 ${n}`;}
+  if(d){d.style.display=n?'':'none';d.innerHTML=`<i></i>문자 미발송 ${n}`;}
   const b=document.getElementById('bl-new-pill');
-  if(b){b.style.display=n?'':'none';b.innerHTML=`<i></i>신규 등재 ${n}`;b.classList.toggle('on',_blNewOnly);}
+  if(b){b.style.display=n?'':'none';b.innerHTML=`<i></i>문자 미발송 ${n}`;b.classList.toggle('on',_blNewOnly);}
 }
 function goNewUnpaid(){_blNewOnly=true;showPage('blacklist');switchBlTab('active');renderBlacklist();}
 function toggleBlNewOnly(){_blNewOnly=!_blNewOnly;if(_blTab!=='active')switchBlTab('active');renderBlacklist();}
@@ -2586,7 +2594,7 @@ let currentPage=1;
 let totalPages=1;
 
 // 상태 필터 알약 — 실제 값은 숨겨둔 s-status 선택 상자에 그대로 저장
-const STATUS_CHIPS=[['active','처리완료 제외'],['','전체'],['renting','대여중'],['unpaid','미납'],['returned','반납완료'],['broken','고장'],['lost','분실'],['paid','납부완료']];
+const STATUS_CHIPS=[['active','진행 중'],['','전체'],['renting','대여중'],['unpaid','미납'],['returned','반납완료'],['broken','고장'],['lost','분실'],['paid','납부완료']];
 function renderStatusChips(){
   const box=document.getElementById('s-status-chips'),cur=document.getElementById('s-status').value;
   if(!box.children.length)box.innerHTML=STATUS_CHIPS.map(([v,l])=>`<button class="st-chip" data-v="${v}" onclick="setStatusFilter('${v}')">${l}</button>`).join('');
@@ -2604,7 +2612,7 @@ function renderRentals(resetPage=false){
   if(q)list=list.filter(r=>(r.name||'').toLowerCase().includes(q)||(r.phone||'').includes(q)||(qd&&(r.phone||'').replace(/\D/g,'').includes(qd)));
   if(_invNumFilter)list=list.filter(r=>String(r.itemNum)===_invNumFilter);
   if(fi)list=list.filter(r=>r.item===fi);
-  // 처리완료 제외: 반납완료 + 분실비 납부(처리 끝남)는 숨김. 연체료 납부는 아직 반납 전이라 표시
+  // 진행 중: 반납완료 + 분실비 납부(처리 끝남)는 숨김. 연체료 납부는 아직 반납 전이라 표시
   if(fs==='active')list=list.filter(r=>r.status!=='returned'&&r.status!=='lost_paid'&&r.status!=='broken_paid');
   else if(fs==='paid')list=list.filter(r=>r.status==='unpaid_paid'||r.status==='lost_paid'||r.status==='broken_paid');
   else if(fs)list=list.filter(r=>r.status===fs);
@@ -2724,6 +2732,8 @@ async function restoreItemFromUnpaid(key,type,num){
 }
 
 // ══ INVENTORY ══
+let _invFilter=''; // 물품 현황: 이 상태만 보기 ('' = 전체)
+function toggleInvFilter(k){_invFilter=_invFilter===k?'':k;renderInventory();}
 function renderInventory(){
   document.getElementById('inv-tabs').innerHTML=Object.keys(ITEM_NUMBERS).map(t=>
     `<div class="inv-tab${t===currentInvTab?' active':''}" onclick="switchInvTab('${t}')">${ITEM_LABELS[t]}</div>`
@@ -2748,6 +2758,7 @@ function renderInventory(){
   grid.innerHTML=nums.map(num=>{
     const st=getItemState(currentInvTab,num,rentals,itemStatus,latestIndex);
     const ck=st.replace('_paid','');cnt[ck]=(cnt[ck]||0)+1;
+    if(_invFilter&&ck!==_invFilter)return '';
     const rec=latestIndex.get(rentalItemKey(currentInvTab,num));
     const brokenPaid=st==='broken'&&rec&&rec.status==='broken_paid'; // 고장비 납부 후 수리·교체 대기
     const renterStr=(rec&&(['renting','unpaid','unpaid_paid'].includes(rec.status)||isOpenLostPaid(rec)||brokenPaid||(st==='broken'&&isBL(rec))))?`<div style="font-size:10px;font-weight:400;color:var(--text);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(rec.name)}</div>`:'';
@@ -2759,11 +2770,12 @@ function renderInventory(){
       <div class="inv-num">${esc(num)}</div>${invBadge}${renterStr}
     </div>`;
   }).join('');
-  document.getElementById('inv-cnt').innerHTML=[['available','가능'],['renting','대여중'],['unpaid','미납'],['broken','고장'],['lost','분실']].map(([k,l])=>`<div>${l}<b>${cnt[k]||0}</b></div>`).join('');
+  document.getElementById('inv-cnt').innerHTML=[['available','가능'],['renting','대여중'],['unpaid','미납'],['broken','고장'],['lost','분실']].map(([k,l])=>{const on=_invFilter===k;return `<button type="button" class="ic-btn${on?' on':''}" aria-pressed="${on}" onclick="toggleInvFilter('${k}')"${cnt[k]||on?'':' disabled'}>${l}<b>${cnt[k]||0}</b></button>`;}).join('');
+  if(_invFilter&&!cnt[_invFilter])grid.innerHTML='<div class="inv-empty" style="grid-column:1/-1">해당하는 물품이 없습니다</div>';
 }
 function switchInvTab(t){
   const box=document.getElementById('inv-tabs'),old=box.querySelector('.active')?.getBoundingClientRect(),x=box.scrollLeft;
-  currentInvTab=t;renderInventory();
+  currentInvTab=t;_invFilter='';renderInventory();
   box.scrollLeft=x;
   const tab=box.querySelector('.active');
   moveUnderline(tab,old);
@@ -3454,7 +3466,7 @@ function renderBlacklist(){
   // 문자 미발송만 (이 건 기준)
   const ss=document.getElementById('bl-sms')?.value||'';
   if(ss==='none')recs=recs.filter(r=>!_recSmsInfo(r).lastSent);
-  // 신규 등재만 (제목 옆 알약)
+  // 문자 미발송만 (제목 옆 알약)
   _renderNuPills();
   if(_blNewOnly){const nu=new Set(newUnpaidRecs().map(r=>String(r.id)));recs=recs.filter(r=>nu.has(String(r.id)));}
   const grid=document.getElementById('bl-grid');
@@ -4251,7 +4263,7 @@ async function exportBackup(){
 
 let _shownPage='dashboard';
 function showPage(id){
-  // 대여 제한에서 다른 페이지로 가면 '신규 등재만 보기' 해제 → 돌아오면 전체 목록
+  // 대여 제한에서 다른 페이지로 가면 '문자 미발송만 보기' 해제 → 돌아오면 전체 목록
   if(id!=='blacklist'&&_blNewOnly){_blNewOnly=false;renderBlacklist();}
   // 해제 이력 탭에 있다가 나가면 '현재 등재' 탭으로 되돌림
   if(id!=='blacklist'&&_blTab!=='active')switchBlTab('active');
@@ -4263,11 +4275,12 @@ function showPage(id){
     document.getElementById('s-item').value='';
     document.getElementById('s-status').value='active';
   }
+  if(id!=='inventory')_invFilter='';
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item,.mnav-item,.ms-item').forEach(n=>n.classList.remove('active'));
   const pageEl=document.getElementById('page-'+id),pageChanged=_shownPage!==id;
   pageEl.classList.add('active');
-  const L={dashboard:'대시보드',rentals:'대여 현황',inventory:'물품 현황',unpaid:'물품 관리',blacklist:'대여제한시스템',stats:'통계',medicine:'의약품 관리'};
+  const L={dashboard:'대시보드',rentals:'대여 현황',inventory:'물품 현황',unpaid:'이상 물품',blacklist:'대여제한시스템',stats:'통계',medicine:'의약품 관리'};
   [...document.querySelectorAll('.nav-item')].find(n=>n.textContent.includes(L[id]||''))?.classList.add('active');
   const mn=document.getElementById('mnav-'+id);if(mn)mn.classList.add('active');
   document.getElementById('mob-title').textContent={dashboard:'대여 관리',blacklist:'대여 제한'}[id]||L[id];
