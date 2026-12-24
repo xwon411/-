@@ -941,6 +941,8 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .modal{overscroll-behavior:contain}
 @media(max-width:768px){body.lock{overflow:hidden}}
 .toast-wrap,.toast{pointer-events:none}.toast-act{pointer-events:auto}
+/* 입력칸은 기기 기본 글꼴: 웹 글꼴은 글자 조각을 그때그때 내려받아 입력 중에 끊길 수 있음 */
+@media(max-width:768px){input,textarea,.fi,.search-wrap input{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',Roboto,'Noto Sans KR',sans-serif!important}}
 .toast-act{margin-left:auto;flex:none;border:none;border-radius:9px;background:var(--accent-pale);color:var(--accent);font:700 13px var(--font);padding:8px 12px;cursor:pointer}
 #sms-body{resize:vertical;line-height:1.5}
 .sms-send{display:flex;gap:8px;margin-top:4px}.sms-send .btn{flex:1;justify-content:center;min-height:42px}
@@ -1308,7 +1310,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
   <div class="modal-header"><div><div class="modal-title">대여 등록</div></div><button class="modal-close" onclick="closeModal('modal-rental')">✕</button></div>
   <div class="modal-body">
     <div class="form-grid">
-      <div class="fg" style="position:relative"><label>이름 *</label><input class="fi" id="f-name" placeholder="홍길동" autocomplete="off" oninput="afterTyping('rental',()=>{checkRestriction();showSuggest('name')})" onkeydown="suggestKey(event)" onfocus="showSuggest('name')" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-name"></div></div>
+      <div class="fg" style="position:relative"><label>이름 *</label><input class="fi" id="f-name" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="홍길동" autocomplete="off" oninput="afterTyping('rental',()=>{checkRestriction();showSuggest('name')})" onkeydown="suggestKey(event)" onfocus="showSuggest('name')" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-name"></div></div>
       <div class="fg" style="position:relative"><label>전화번호 *</label><input class="fi" id="f-phone" placeholder="010-0000-0000" autocomplete="off" inputmode="numeric" oninput="fmtPhone(this);afterTyping('rental',()=>{checkRestriction();showSuggest('phone')})" onkeydown="suggestKey(event)" onblur="setTimeout(hideSuggest,150)"><div class="ac-list" id="ac-phone"></div></div>
       <div class="fg full"><div class="r-warn" id="r-warn"></div></div>
       <div class="fg full"><label>학부 *</label><select class="fi" id="f-dept"><option value="">-- 학부 선택 --</option></select></div>
@@ -1357,7 +1359,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
   </div>
   <div class="modal-body">
     <div class="form-grid">
-      <div class="fg"><label>이름 *</label><input class="fi" id="e-name" placeholder="홍길동"></div>
+      <div class="fg"><label>이름 *</label><input class="fi" id="e-name" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="홍길동"></div>
       <div class="fg"><label>전화번호 *</label><input class="fi" id="e-phone" placeholder="010-0000-0000" oninput="fmtPhone(this)"></div>
       <div class="fg full"><label>학부 *</label><select class="fi" id="e-dept"></select></div>
       <div class="fg full">
@@ -5588,7 +5590,16 @@ function setNavSlot(i){document.querySelector('.mobile-nav-inner').style.setProp
     if(el&&!el.disabled&&!el.matches(TAP_SKIP))buzz(el.closest('.mobile-nav')?30:22);
   },true);
   if(touchSwitch){
-    document.querySelectorAll(TAP_SEL).forEach(bindTapSwitch);
+    // 스위치는 화면에 보이는 버튼에만 붙임 (수백 개를 모두 붙이면 아이폰에서 글자 입력이 느려짐)
+    const seen=new WeakSet();
+    const io=new IntersectionObserver(list=>{
+      for(const {target:el,isIntersecting} of list){
+        if(isIntersecting){seen.add(el);bindTapSwitch(el);}
+        else{seen.delete(el);[...el.children].find(c=>c.classList.contains('action-touch'))?.remove();}
+      }
+    },{rootMargin:'120px'});
+    const watch=el=>{if(seen.has(el))bindTapSwitch(el);else if(!el.matches(TAP_SKIP))io.observe(el);};
+    document.querySelectorAll(TAP_SEL).forEach(watch);
     new MutationObserver(recs=>{
       const set=new Set();
       for(const {target,addedNodes,removedNodes} of recs){
@@ -5600,7 +5611,7 @@ function setNavSlot(i){document.querySelector('.mobile-nav-inner').style.setProp
           n.querySelectorAll(TAP_SEL).forEach(x=>set.add(x));
         }
       }
-      set.forEach(bindTapSwitch);
+      set.forEach(watch);
     }).observe(document.body,{childList:true,subtree:true});
   }
   // 하단 메뉴: 손가락을 옆으로 밀면 따라오고, 놓은 자리의 메뉴로 이동
