@@ -944,6 +944,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .ic-btn.on{background:var(--accent);color:#fff}.ic-btn.on b{color:#fff}
 @media(max-width:768px){.inv-cnt{flex-wrap:nowrap;gap:0}.ic-btn{padding:9px 7px;margin:0}}
 @media(max-width:350px){.ic-btn{padding:9px 4px;font-size:11.5px}.ic-btn b{margin-left:2px}.mnav-item{font-size:9.5px;letter-spacing:-.4px}}
+@media(max-width:768px){#med-bottom-grid>*{min-width:0}}
 .fg.off{opacity:.45}
 .inv-manage-grid{height:min(320px,40vh);align-content:start}
 .modal{overscroll-behavior:contain}
@@ -1292,7 +1293,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
         </div>
         <!-- 사유별 도넛 -->
         <div style="display:flex;gap:12px;align-items:center">
-          <div style="flex:0 0 90px;height:90px;position:relative">
+          <div style="flex:0 0 90px;min-width:0;height:90px;position:relative">
             <canvas id="med-stat-donut"></canvas>
           </div>
           <div>
@@ -4920,11 +4921,13 @@ function renderMedLog(){
   setMobileCards('tbl-med-log',list.slice(0,100).map(l=>{
     const sign=l.delta>=0?'+':'';const cls=l.delta>=0?'plus':'minus';const realIdx=medLog.indexOf(l);
     return `<div class="m-card">
-      <div class="m-card-top"><span class="m-card-name">${esc(l.name)}</span><span class="med-log-change ${cls}" style="font-size:15px">${sign}${l.delta}</span></div>
-      <div class="m-card-row"><span class="m-k">일시</span><b>${fmtDate(l.at)}</b></div>
-      <div class="m-card-row"><span class="m-k">사유</span><b>${esc(l.reason)}</b><span style="color:var(--text-muted);margin-left:8px">남은 수량 <b style="color:var(--text)">${l.after}</b></span></div>
-      ${l.memo&&l.memo.trim()?`<div class="m-card-row"><span class="m-k">메모</span><span>${esc(l.memo)}</span></div>`:''}
-      <div class="m-card-actions"><button class="btn btn-danger btn-sm" onclick="deleteMedLog(${realIdx})">삭제</button></div>
+      <div class="rc-h">
+        <div class="rc-m"><div class="rc-n"><span>${esc(l.name)}</span></div>
+          <div class="rc-s">${esc(l.reason)} · 남은 수량 ${l.after}</div>
+          ${l.memo&&l.memo.trim()?`<div class="rc-s" style="white-space:normal;overflow-wrap:anywhere">메모 · ${esc(l.memo)}</div>`:''}</div>
+        <div class="rc-r med-log-change ${cls}" style="font-size:17px">${sign}${l.delta}</div>
+      </div>
+      <div class="rc-f"><b>${fmtDate(l.at)}</b><button class="btn btn-danger btn-sm" onclick="deleteMedLog(${realIdx})">삭제</button></div>
     </div>`;}).join(''),'이력 없음');
   tb.innerHTML=list.slice(0,100).map((l,i)=>{
     const sign=l.delta>=0?'+':'';
