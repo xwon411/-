@@ -1047,6 +1047,13 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .lf-done{text-align:center;padding:18px 0 10px}
 .lf-done b{display:block;font-size:40px;letter-spacing:-.03em;color:var(--accent);line-height:1.2;margin:6px 0 8px;font-variant-numeric:tabular-nums}
 @media(max-width:768px){.lf-tools{padding:12px 14px}.lf-list{grid-template-columns:minmax(0,1fr)}.lf-row{padding:13px 14px}.lf-list .lf-row:last-child{border-bottom:none}.st-chips.lf-cats{margin:0;padding:12px 14px;border-bottom:1px solid var(--border)}}
+/* 아이폰 기본 날짜 칸은 자체 너비·높이를 가져서 옆 칸을 덮으므로 다른 입력 칸과 같은 크기로 맞춘다 */
+.fg{min-width:0}
+@media(max-width:768px){
+  .modal input.fi{height:46px}
+  .modal input.fi[type="date"],.modal input.fi[type="datetime-local"]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;min-width:0;max-width:100%;margin:0;text-align:left}
+  .modal input.fi::-webkit-date-and-time-value{text-align:left;margin:0}
+}
 </style>
 </head>
 <body>
