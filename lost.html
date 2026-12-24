@@ -7,131 +7,112 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 물품 대여 현황(public.html)과 같은 토큰·구조. 600px 단일 열, 흰 카드 목록 */
+/* 학생용 두 페이지(물품 대여·분실물)가 함께 쓰는 디자인. 관리자 앱과 같은 색·카드·탭 */
 :root{
   --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --bg:#f6f5f2;--surface:#fff;--surface2:#f6f5f2;--border:#e6e4de;
+  --bg:#f6f5f2;--surface:#fff;--border:#e6e4de;
   --accent:#2d5016;--accent-pale:#e8f0e0;
   --text:#1b1d1a;--text-muted:#6b6f68;
-  --ok:#16a34a;--few:#c2410c;--none:#dc2626;--renting:#2563eb;
-  --track:#ecebe6;--hover:#fafaf8;--divider:#f0efe9;
+  --few:#c2410c;--none:#dc2626;
+  --gl:max(16px,env(safe-area-inset-left));--gr:max(16px,env(safe-area-inset-right));
   color-scheme:light;
 }
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;font-feature-settings:'tnum';letter-spacing:-.005em;font-size:14px}
-button,input{font-family:var(--font)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);font-size:14px;line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;font-feature-settings:'tnum';letter-spacing:-.005em}
+button{font-family:var(--font);color:inherit;touch-action:manipulation}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
 .ic{display:block;flex-shrink:0}
-.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
-/* 헤더 */
-header{background:var(--surface);border-bottom:1px solid var(--border)}
-.hd-in{max-width:960px;margin:0 auto;padding-block:22px 16px}
-.hd-tag{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}
-.hd-title{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.hd-sub{font-size:13px;color:var(--text-muted);margin-top:2px}
+/* 위쪽: 제목 + 새로고침, 두 페이지를 오가는 탭 */
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.top-in,.wrap{width:100%;max-width:960px;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+.top-row{display:flex;align-items:center;height:56px}
+.top-row h1{font-size:21px;font-weight:750;letter-spacing:-.04em}
+.top-row span{margin-left:auto;font-size:12.5px;color:var(--text-muted)}
+.top-row .bad{color:var(--none);font-weight:600}
+.re{width:44px;height:44px;margin-right:-12px;border:none;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#4a4d47;cursor:pointer;transition:transform .12s}
+.re:active{transform:scale(.88)}
+.re.busy .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{display:flex}
+.tabs a{position:relative;flex:1;text-align:center;padding:12px 16px 13px;font-size:14.5px;font-weight:600;color:var(--text-muted);text-decoration:none}
+.tabs a[aria-current]{color:var(--accent);font-weight:700}
+.tabs a[aria-current]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:currentColor}
+@media(min-width:769px){.tabs a{flex:none;min-width:120px}}
 
-/* 업데이트 줄 */
-.update-bar{max-width:960px;margin:0 auto;width:100%;padding-block:12px 0;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-muted);flex-wrap:wrap}
-.upd-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
-.upd-dot.sample{background:#d4a017}
-.upd-label{white-space:nowrap}
-.upd-time{color:var(--text);font-weight:500}
-.upd-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.upd-btn:hover{background:var(--hover)}
+.wrap{flex:1;padding-top:18px;padding-bottom:36px}
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.sec-h{display:flex;align-items:baseline;gap:6px;margin:0 2px 10px;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.sec-h b{color:var(--accent)}
+.sec-h small{font-size:12px;font-weight:500;color:var(--few)}
 
-/* 메인 */
-main{flex:1;padding-block:12px 40px;max-width:960px;margin:0 auto;width:100%}
-.sec-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:22px 2px 10px}
-.sec-title{font-size:13px;font-weight:600;color:var(--text-muted)}
-.sec-title b{color:var(--accent);margin-left:4px}
-.sec-asof{font-size:12px;color:var(--text-muted);white-space:nowrap}
+/* 안내: 항목 이름은 왼쪽, 내용은 오른쪽 */
+.info{padding:6px 16px}
+.info>div{display:flex;gap:14px;padding:11px 0}
+.info>div+div{border-top:1px solid var(--border)}
+.info dt{flex:none;width:58px;color:var(--text-muted);font-size:13px;line-height:1.6}
+.info dd{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.info dd+dd{margin-top:4px}
+.info ul{list-style:none}.info li+li{margin-top:4px}
+.fine{margin:12px 4px 0;font-size:12.5px;line-height:1.65;color:var(--text-muted)}
+footer{text-align:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));font-size:12px;color:var(--text-muted)}
 
-/* 물품 찾기 */
-.search-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px}
-.search-title{font-size:15px;font-weight:700;margin-bottom:3px}
-.search-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:12px;line-height:1.55}
-.search-input{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:8px;font-size:15px;outline:none;background:var(--surface2);-webkit-appearance:none;transition:border-color .12s;color:var(--text)}
-.search-input:focus{border-color:var(--accent);background:var(--surface)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer}
-.chip:hover{background:var(--hover)}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.chip .n{font-weight:500;opacity:.7}
-.chip:focus-visible,.upd-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-
-/* 분실물 카드 */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.item-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
-.thumb{position:relative;aspect-ratio:1/1;max-width:100%;background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.thumb svg{width:44px;height:44px}
-.thumb .lock-txt{font-size:12px;font-weight:600}
-.tag-no{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;color:var(--text);background:var(--surface);border:1px solid var(--border);padding:2px 7px;border-radius:6px}
-.ic-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.ic-name{font-size:15px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
-.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px}
-.meta dt{color:var(--text-muted)}
-.meta dd{min-width:0;overflow-wrap:anywhere}
-.ic-badge{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.ic-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
-.ic-badge.avail{color:var(--ok)}.ic-badge.few{color:var(--few)}
-@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ic-body{padding:10px 11px 12px}.meta{grid-template-columns:1fr;gap:0}.meta dt{font-size:11px}}
-
-.empty{text-align:center;padding:18px 0 8px;color:var(--text-muted);font-size:13px}
-
-/* 안내 */
-.notice{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:18px;font-size:13px;line-height:1.75;color:var(--text-muted)}
-.notice b{color:var(--text);font-weight:600}
-.notice-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px}
-
-footer{text-align:center;padding-block:16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border)}
-
-/* 물품 아이콘 색 (물품대여 페이지와 같은 팔레트) */
 .ibs-umbrella{background:#e6f4f1;color:#0f766e}.ibs-charger{background:#fbf3e0;color:#a16207}.ibs-calculator{background:#eef1f5;color:#475569}.ibs-multitap{background:#eef5e4;color:#4d7c0f}.ibs-heatpack{background:#fdeee6;color:#c2410c}
+.sk{display:block;border-radius:7px;background:#ecebe6;animation:sk 1.2s ease-in-out infinite alternate}
+@keyframes sk{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-@media(max-width:380px){
-  .hd-title{font-size:19px}
-  .search-section,.notice{padding:14px}
-}
+/* 분실물 */
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gr)*-1) 14px calc(var(--gl)*-1);padding:0 var(--gr) 0 var(--gl)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 14px;border:none;border-radius:18px;background:#eceae4;color:#565a53;font-size:13px;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .12s,background-color .14s}
+.chip:active{transform:scale(.96)}
+.chip span{margin-left:4px;font-weight:500;opacity:.75}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;min-width:0}
+.th{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.th svg{width:42px;height:42px}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cb{padding:11px 13px 14px}
+.nm{font-size:15px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cb p{font-size:12.5px;color:var(--text-muted);margin-top:3px;overflow-wrap:anywhere}
+.cb p.ft{color:var(--text)}
+.cb p.dl{font-weight:600;color:var(--accent)}.cb p.dl.w{color:var(--few)}
+.empty{padding:44px 16px;text-align:center;color:var(--text-muted)}
+.sec-h.gap{margin-top:30px}
 </style>
 </head>
 <body>
-
-<header class="gut"><div class="hd-in">
-  <div class="hd-tag">SNU CALS</div>
-  <div class="hd-title">분실물 보관 현황</div>
-  <div class="hd-sub">농업생명과학대학 학생회</div>
+<header class="top"><div class="top-in">
+  <div class="top-row"><h1>농생대 학생회</h1><span id="upd" role="status"></span>
+    <button class="re" id="upd-btn" type="button" aria-label="새로고침"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+  <nav class="tabs" aria-label="페이지"><a href="public.html">물품 대여</a><a href="lost.html" aria-current="page">분실물</a></nav>
 </div></header>
 
-<div class="gut">
-  <div class="update-bar">
-    <div class="upd-dot" id="upd-dot"></div>
-    <span class="upd-label" id="upd-label">업데이트</span>
-    <span class="upd-time" id="upd-time"></span>
-    <button class="upd-btn" id="upd-btn" type="button"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>새로고침</button>
-  </div>
-</div>
-
-<main class="gut">
-  <div class="sec-row"><div class="sec-title">보관 중인 물품<b id="sec-count">0</b></div><div class="sec-asof" id="sec-asof"></div></div>
+<main class="wrap">
+  <h2 class="sec-h">보관 중인 분실물 <b id="sec-count"></b></h2>
   <div class="chips" id="chips" role="group" aria-label="분류"></div>
   <div class="grid" id="list"></div>
-  <div class="empty" id="empty" hidden>현재 보관 중인 물품이 없어요.</div>
+  <div class="sec empty" id="empty" hidden></div>
 
-  <div class="notice">
-    <div class="notice-title">분실물 안내</div>
-    <div><b>수령 위치</b> : 200동 1037A호 (학생회실)<br>
-    <b>수령 시간</b> : 평일 14:00 ~ 18:00</div>
-  </div>
+  <h2 class="sec-h gap">찾으러 오세요</h2>
+  <dl class="sec info">
+    <div><dt>위치</dt><dd>200동 1037A호 (학생회실)</dd></div>
+    <div><dt>시간</dt><dd>평일 14:00 ~ 18:00</dd></div>
+  </dl>
 </main>
 
-<footer class="gut">농업생명과학대학 학생회 · 분실물 현황은 관리대장과 함께 갱신됩니다</footer>
+<footer>농업생명과학대학 학생회</footer>
 
 <script>
 // 관리대장 시트의 '공개용 현황' 탭을 웹에 게시(CSV)한 주소.
 const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQY4YjigFonH4YU82pKOIERfz8JHPpAUTzfdnDqc8DTDNiFNLDqeWQYnNoiqs2wynlsj_F4ROQ-nh7z/pub?gid=1&single=true&output=csv";
 const KEEP_DAYS = null; // 보관 기간. null이면 무제한(D-day 표시 없음)
-const isValuable = (it) => it.feat === "문의 시 확인";
 
 const svg = (paths) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const ICONS = {
@@ -146,7 +127,7 @@ const ICONS = {
   "기타": ["ibs-calculator", '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>']
 };
 
-const state = { items: [], cat: "전체", q: "" };
+const state = { items: [], cat: "전체" };
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pad = (n) => String(n).padStart(2, "0");
@@ -188,74 +169,65 @@ function deadline(it) {
 function shortDate(s) { const n = String(s).match(/\d+/g); return n && n.length >= 3 ? `${+n[1]}.${+n[2]}` : s; }
 
 function cardHTML(it) {
-  const locked = isValuable(it);
   const [cls, icon] = ICONS[it.cat];
   const src = it.photo === "비공개" ? "" : photoSrc(it.photo);
   const dl = deadline(it);
-  let dtxt = "", warn = false;
-  if (dl) {
-    dtxt = dl.left > 0 ? ` · D-${dl.left}` : dl.left === 0 ? " · D-day" : " · 기한 지남";
-    warn = dl.left <= 3;
-  }
-  const badge = `<div class="ic-badge ${warn ? "few" : "avail"}">보관 중${dtxt}</div>`;
-  const thumb = src
-    ? `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy">`
-    : `${svg(icon)}`;
-  return `<div class="item-card">
-    <div class="thumb ${src ? "" : cls}">${thumb}</div>
-    <div class="ic-body">
-      <div class="ic-name">${esc(it.name)}</div>
-      <dl class="meta">
-        <dt>습득일</dt><dd>${esc(shortDate(it.date))}</dd>
-        <dt>습득장소</dt><dd>${esc(it.place)}</dd>
-        <dt>특징</dt><dd>${esc(it.feat || "-")}</dd>
-      </dl>
-      ${badge}
+  const left = dl && (dl.left > 0 ? `보관 D-${dl.left}` : dl.left === 0 ? "보관 마지막 날" : "보관 기한 지남");
+  return `<article class="card">
+    <div class="th ${cls}">${svg(icon)}${src ? `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" onerror="this.remove()">` : ""}</div>
+    <div class="cb">
+      <div class="nm">${esc(it.name)}</div>
+      <p>${esc(shortDate(it.date))} · ${esc(it.place)}</p>
+      ${it.feat ? `<p class="ft">${esc(it.feat)}</p>` : ""}
+      ${left ? `<p class="dl${dl.left <= 3 ? " w" : ""}">${left}</p>` : ""}
     </div>
-  </div>`;
+  </article>`;
 }
 
 function render() {
-  const cats = ["전체", ...Object.keys(ICONS).filter((c) => c === "기타" || state.items.some((i) => i.cat === c))];
+  const cats = ["전체", ...Object.keys(ICONS).filter((c) => state.items.some((i) => i.cat === c))];
   if (!cats.includes(state.cat)) state.cat = "전체";
+  $("chips").hidden = cats.length < 3;
   $("chips").innerHTML = cats.map((c) => {
     const n = c === "전체" ? state.items.length : state.items.filter((i) => i.cat === c).length;
-    return `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}<span class="n">${n}</span></button>`;
+    return `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}<span>${n}</span></button>`;
   }).join("");
   const list = state.items.filter((i) => state.cat === "전체" || i.cat === state.cat);
   $("list").innerHTML = list.map(cardHTML).join("");
   $("empty").hidden = list.length > 0;
-  $("sec-count").textContent = state.items.length;
-  const t = new Date();
-  $("sec-asof").textContent = `${t.getFullYear()}.${pad(t.getMonth() + 1)}.${pad(t.getDate())} 기준`;
+  $("empty").textContent = "지금 보관 중인 분실물이 없어요";
+  $("sec-count").textContent = state.items.length || "";
 }
 
-function stamp(sample) {
-  const t = new Date();
-  $("upd-time").textContent = `${t.getFullYear()}.${pad(t.getMonth() + 1)}.${pad(t.getDate())} ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
-  $("upd-dot").className = "upd-dot" + (sample ? " sample" : "");
-  $("upd-label").textContent = sample ? "시안 · 예시 데이터" : "업데이트";
-}
-
+let loading = false, loaded = false;
 async function loadData() {
-  if (SHEET_CSV_URL) {
-    try {
-      const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
-      if (!res.ok) throw new Error(res.status);
-      const rows = parseCSV(await res.text());
-      const h = rows.findIndex((r) => r[0] === "접수번호");
-      state.items = rows.slice(h + 1).filter((r) => /^L-/.test(r[0] || "")).map(toItem);
-      render(); stamp(false); return;
-    } catch (e) {
-      state.items = []; render(); stamp(false);
-      $("upd-label").textContent = "불러오기 실패 · 새로고침해 주세요";
-      return;
-    }
+  if (loading) return;
+  loading = true;
+  $("upd-btn").classList.add("busy");
+  try {
+    const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const rows = parseCSV(await res.text());
+    const h = rows.findIndex((r) => r[0] === "접수번호");
+    if (h < 0) throw new Error("no header");
+    state.items = rows.slice(h + 1).filter((r) => /^L-/.test(r[0] || "")).map(toItem);
+    loaded = true;
+    render();
+    const t = new Date();
+    $("upd").textContent = `${pad(t.getHours())}:${pad(t.getMinutes())} 기준`;
+    $("upd").className = "";
+  } catch (e) {
+    // 실패를 '분실물 없음'으로 보여주지 않는다. 이미 불러온 목록이 있으면 그대로 둔다
+    $("upd").textContent = "불러오지 못했어요";
+    $("upd").className = "bad";
+    if (!loaded) { $("list").innerHTML = ""; $("empty").hidden = false; $("empty").textContent = "인터넷 연결을 확인하고 새로고침해 주세요"; }
+  } finally {
+    loading = false;
+    $("upd-btn").classList.remove("busy");
   }
-  state.items = [];
-  render(); stamp(false);
 }
 
+$("list").innerHTML = '<div class="card"><div class="th sk" style="border-radius:0"></div><div class="cb"><span class="sk" style="height:16px;width:60%"></span><span class="sk" style="height:12px;width:80%;margin-top:8px"></span></div></div>'.repeat(4);
 $("chips").addEventListener("click", (e) => {
   const b = e.target.closest(".chip"); if (!b) return;
   state.cat = b.dataset.cat; render();

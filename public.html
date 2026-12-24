@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2d5016">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="대여 현황">
 <meta property="og:type" content="website">
 <meta property="og:title" content="농생대 학생회 물품 대여 현황">
@@ -18,127 +18,110 @@
 <title>농생대 학생회 물품 대여 현황</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+/* 학생용 두 페이지(물품 대여·분실물)가 함께 쓰는 디자인. 관리자 앱과 같은 색·카드·탭 */
 :root{
   --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --bg:#f6f5f2;--surface:#fff;--surface2:#f6f5f2;--border:#e6e4de;
+  --bg:#f6f5f2;--surface:#fff;--border:#e6e4de;
   --accent:#2d5016;--accent-pale:#e8f0e0;
   --text:#1b1d1a;--text-muted:#6b6f68;
-  --ok:#16a34a;--few:#c2410c;--none:#dc2626;--renting:#2563eb;
+  --few:#c2410c;--none:#dc2626;
+  --gl:max(16px,env(safe-area-inset-left));--gr:max(16px,env(safe-area-inset-right));
+  color-scheme:light;
 }
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;font-feature-settings:'tnum';letter-spacing:-.005em}
-button,input{font-family:var(--font)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);font-size:14px;line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;font-feature-settings:'tnum';letter-spacing:-.005em}
+button{font-family:var(--font);color:inherit;touch-action:manipulation}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
 .ic{display:block;flex-shrink:0}
 
-/* 헤더 */
-header{background:var(--surface);border-bottom:1px solid var(--border)}
-.hd-in{max-width:600px;margin:0 auto;padding:22px 16px 16px}
-.hd-tag{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px}
-.hd-title{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.hd-sub{font-size:13px;color:var(--text-muted);margin-top:2px}
+/* 위쪽: 제목 + 새로고침, 두 페이지를 오가는 탭 */
+.top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.top-in,.wrap{width:100%;max-width:960px;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+.top-row{display:flex;align-items:center;height:56px}
+.top-row h1{font-size:21px;font-weight:750;letter-spacing:-.04em}
+.top-row span{margin-left:auto;font-size:12.5px;color:var(--text-muted)}
+.top-row .bad{color:var(--none);font-weight:600}
+.re{width:44px;height:44px;margin-right:-12px;border:none;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#4a4d47;cursor:pointer;transition:transform .12s}
+.re:active{transform:scale(.88)}
+.re.busy .ic{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tabs{display:flex}
+.tabs a{position:relative;flex:1;text-align:center;padding:12px 16px 13px;font-size:14.5px;font-weight:600;color:var(--text-muted);text-decoration:none}
+.tabs a[aria-current]{color:var(--accent);font-weight:700}
+.tabs a[aria-current]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:currentColor}
+@media(min-width:769px){.tabs a{flex:none;min-width:120px}}
 
-/* 업데이트 줄 */
-.update-bar{max-width:600px;margin:0 auto;width:100%;padding:12px 16px 0;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-muted)}
-.upd-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0}
-.upd-dot.loading{background:#d4a017}
-.upd-label{white-space:nowrap}
-.upd-time{color:var(--text);font-weight:500}
-.upd-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.upd-btn:hover{background:#fafaf8}
-.upd-btn:disabled{opacity:.5;cursor:default}
+.wrap{flex:1;padding-top:18px;padding-bottom:36px}
+.sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.sec-h{display:flex;align-items:baseline;gap:6px;margin:0 2px 10px;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.sec-h b{color:var(--accent)}
+.sec-h small{font-size:12px;font-weight:500;color:var(--few)}
 
-/* 메인 */
-main{flex:1;padding:12px 16px 40px;max-width:600px;margin:0 auto;width:100%}
-.sec-title{font-size:13px;font-weight:600;color:var(--text-muted);margin:18px 2px 8px}
+/* 안내: 항목 이름은 왼쪽, 내용은 오른쪽 */
+.info{padding:6px 16px}
+.info>div{display:flex;gap:14px;padding:11px 0}
+.info>div+div{border-top:1px solid var(--border)}
+.info dt{flex:none;width:58px;color:var(--text-muted);font-size:13px;line-height:1.6}
+.info dd{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.info dd+dd{margin-top:4px}
+.info ul{list-style:none}.info li+li{margin-top:4px}
+.fine{margin:12px 4px 0;font-size:12.5px;line-height:1.65;color:var(--text-muted)}
+footer{text-align:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));font-size:12px;color:var(--text-muted)}
 
-/* 물품 카드 */
-.item-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:8px}
-.ic-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.ic-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.ic-info{flex:1;min-width:0}
-.ic-name{font-size:15px;font-weight:700;letter-spacing:-.01em}
-.ic-total{font-size:12px;color:var(--text-muted);margin-top:2px}
-.ic-badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.ic-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
-.ic-badge.avail{color:var(--ok)}.ic-badge.few{color:var(--few)}.ic-badge.none{color:var(--none)}
-.ic-bar-wrap{display:flex;align-items:center;gap:10px}
-.ic-bar-track{flex:1;height:6px;background:#ecebe6;border-radius:3px;overflow:hidden}
-.ic-bar-fill{height:100%;border-radius:3px;transition:width .5s ease}
-.ic-bar-nums{font-size:12px;font-weight:600;white-space:nowrap;min-width:44px;text-align:right;color:var(--text-muted)}
-
-/* 안내 */
-.notice{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:18px;font-size:13px;line-height:1.75;color:var(--text-muted)}
-.notice b{color:var(--text);font-weight:600}
-.notice-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:8px}
-
-/* 로딩 */
-.skeleton{background:linear-gradient(90deg,#eee 25%,#f5f5f5 50%,#eee 75%);background-size:200% 100%;animation:skel 1.4s ease infinite;border-radius:6px}
-@keyframes skel{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
-footer{text-align:center;padding:16px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border)}
-
-/* 안내 카드 (본인 대여 확인 안내) */
-.search-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-top:12px}
-.search-title{font-size:15px;font-weight:700;margin-bottom:3px}
-.search-sub{font-size:12.5px;color:var(--text-muted);line-height:1.6}
-#state-note{font-weight:500;color:var(--few);font-size:12px}
-
-/* 물품 아이콘 색 (관리자 페이지와 동일) */
 .ibs-umbrella{background:#e6f4f1;color:#0f766e}.ibs-charger{background:#fbf3e0;color:#a16207}.ibs-calculator{background:#eef1f5;color:#475569}.ibs-multitap{background:#eef5e4;color:#4d7c0f}.ibs-heatpack{background:#fdeee6;color:#c2410c}
+.sk{display:block;border-radius:7px;background:#ecebe6;animation:sk 1.2s ease-in-out infinite alternate}
+@keyframes sk{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-@media(max-width:380px){
-  .hd-title{font-size:19px}
-  main{padding:10px 12px 36px}
-  .item-card,.search-section,.notice{padding:14px}
-  .search-btn{padding:11px 14px;font-size:13px}
-}
+/* 물품 대여 */
+.row{padding:15px 16px}
+.row+.row{border-top:1px solid var(--border)}
+.row-h{display:flex;align-items:center;gap:12px}
+.ib{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.row-m{flex:1;min-width:0}
+.nm{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:12.5px;color:var(--text-muted);margin-top:1px}
+.av{flex:none;font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
+.av b{font-size:23px;font-weight:700;letter-spacing:-.02em;margin-right:2px}
+.av.few{color:var(--few)}.av.none{color:var(--none);font-size:14px}
+.bar{height:5px;border-radius:3px;background:#ecebe6;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+.bar i.few{background:var(--few)}
+.cols>*+*{margin-top:26px}
+@media(min-width:769px){.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}.cols>*+*{margin-top:0}}
+
+/* 홈 화면에 추가 */
+#pwa-banner{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;align-items:center;gap:12px;padding:10px 8px 10px 12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+#pwa-banner img{width:40px;height:40px;border-radius:11px;flex:none}
+#pwa-banner div{flex:1;min-width:0;font-size:12px;color:var(--text-muted);line-height:1.4}
+#pwa-banner b{display:block;font-size:13.5px;color:var(--text)}
+#pwa-banner button{border:none;border-radius:11px;font-size:13px;font-weight:700;padding:11px 16px;cursor:pointer;background:var(--accent);color:#fff}
+#pwa-banner button.x{background:none;color:var(--text-muted);padding:11px 9px;font-weight:600}
 </style>
 </head>
 <body>
-
-<header><div class="hd-in">
-  <div class="hd-tag">SNU CALS</div>
-  <div class="hd-title">물품 대여 현황</div>
-  <div class="hd-sub">농업생명과학대학 학생회</div>
+<header class="top"><div class="top-in">
+  <div class="top-row"><h1>농생대 학생회</h1><span id="upd" role="status"></span>
+    <button class="re" id="upd-btn" type="button" aria-label="새로고침"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+  <nav class="tabs" aria-label="페이지"><a href="public.html" aria-current="page">물품 대여</a><a href="lost.html">분실물</a></nav>
 </div></header>
 
-<div class="update-bar">
-  <div class="upd-dot loading" id="upd-dot"></div>
-  <span class="upd-label">업데이트</span>
-  <span class="upd-time" id="upd-time">불러오는 중...</span>
-  <button class="upd-btn" id="upd-btn" onclick="loadData()"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>새로고침</button>
-</div>
+<main class="wrap"><div class="cols">
+  <section>
+    <h2 class="sec-h">지금 빌릴 수 있는 물품 <small id="state-note"></small></h2>
+    <div class="sec" id="cards"></div>
+  </section>
+  <section>
+    <h2 class="sec-h">대여 안내</h2>
+    <dl class="sec info" id="notice-body"></dl>
+    <p class="fine">내 반납 기한이나 연체료는 대여 위치에서 직접 확인해 주세요. 개인정보 보호를 위해 이름·전화번호로 조회하는 기능은 운영하지 않아요.</p>
+  </section>
+</div></main>
 
-<main>
-  <!-- 본인 대여 확인 안내 (개인정보 보호를 위해 홈페이지 조회 기능 종료) -->
-  <div class="search-section">
-    <div class="search-title">내 대여 기록 확인</div>
-    <div class="search-sub">개인정보 보호를 위해 이름·전화번호로 대여 기록을 조회하는 기능은 운영을 종료했어요. 반납 기한·연체료 등은 아래 대여 위치에서 직접 확인해 주세요.</div>
-  </div>
-
-  <div class="sec-title">지금 빌릴 수 있는 물품 <span id="state-note"></span></div>
-  <div id="cards">
-    <!-- 스켈레톤 -->
-    <div class="item-card" style="opacity:.5">
-      <div class="ic-head">
-        <div style="width:28px;height:28px;border-radius:50%" class="skeleton"></div>
-        <div style="flex:1">
-          <div style="width:100px;height:16px;margin-bottom:6px" class="skeleton"></div>
-          <div style="width:60px;height:11px" class="skeleton"></div>
-        </div>
-        <div style="width:80px;height:30px;border-radius:30px" class="skeleton"></div>
-      </div>
-      <div style="height:10px;border-radius:20px" class="skeleton"></div>
-    </div>
-  </div>
-
-  <div class="notice" id="notice">
-    <div class="notice-title">대여 안내</div>
-    <div id="notice-body"></div>
-  </div>
-</main>
-
-<footer>농업생명과학대학 학생회 · 현황은 학생회 관리 화면 갱신에 맞춰 업데이트됩니다</footer>
+<footer>농업생명과학대학 학생회</footer>
 
 <script>
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -179,19 +162,17 @@ const PUBLIC_INFO_DEFAULT = {
 };
 function renderNotice(info){
   const d = {...PUBLIC_INFO_DEFAULT, ...(info||{})};
-  const rows = [];
-  if(d.location) rows.push(`<b>대여 위치</b> : ${esc(d.location)}`);
-  if(d.hours)    rows.push(`<b>대여 시간</b> : ${esc(d.hours)}`);
-  const periods = String(d.periods||'').split('\n').map(x=>x.trim()).filter(Boolean);
-  if(periods.length) rows.push(`<b>대여 기간</b>` + periods.map(x=>`<br>&nbsp;&nbsp;· ${esc(x)}`).join(''));
-  if(d.contact)  rows.push(`<b>문의</b> : ${esc(d.contact)}`);
-  document.getElementById('notice-body').innerHTML = rows.join('<br>');
+  const lines = v => String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  document.getElementById('notice-body').innerHTML =
+    [['위치',d.location],['시간',d.hours],['반납',d.periods],['문의',d.contact]]
+      .map(([k,v])=>[k,lines(v)]).filter(([,v])=>v.length)
+      .map(([k,v])=>`<div><dt>${k}</dt><dd><ul>${v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></dd></div>`).join('');
 }
 // 불러오기 전에는 회색 로딩 표시만 (기본 문구가 잠깐 보였다 바뀌는 깜빡임 방지)
 document.getElementById('notice-body').innerHTML =
-  '<div class="skeleton" style="height:12px;width:70%;margin:6px 0"></div>'+
-  '<div class="skeleton" style="height:12px;width:55%;margin:6px 0"></div>'+
-  '<div class="skeleton" style="height:12px;width:80%;margin:6px 0"></div>';
+  ['70%','55%','85%'].map(w=>`<div><span class="sk" style="height:15px;width:${w};margin:3px 0"></span></div>`).join('');
+document.getElementById('cards').innerHTML =
+  '<div class="row"><div class="row-h"><span class="ib sk" style="border-radius:50%"></span><div class="row-m"><span class="sk" style="height:16px;width:96px"></span><span class="sk" style="height:12px;width:130px;margin-top:7px"></span></div></div></div>'.repeat(5);
 let noticeShown = false;
 
 // 물품 상태는 관리자 페이지가 공개 경로(/publicState)에 저장한 요약만 읽습니다.
@@ -226,33 +207,22 @@ function render(){
     const effective = avail + renting;
     const pct   = effective > 0 ? Math.round(avail / effective * 100) : 0;
 
-    // 배지
-    let badgeCls, badgeTxt;
-    if(avail === 0)     { badgeCls='none';  badgeTxt='대여 불가'; }
-    else if(pct <= 30)  { badgeCls='few';   badgeTxt=`${avail}개 가능`; }
-    else                { badgeCls='avail'; badgeTxt=`${avail}개 가능`; }
-    const color = {none:'var(--none)',few:'var(--few)',avail:'var(--ok)'}[badgeCls];
-
-    return `<div class="item-card">
-      <div class="ic-head">
-        <div class="ic-icon ibs-${t}">${itemIcon(t,18)}</div>
-        <div class="ic-info">
-          <div class="ic-name">${ITEM_LABELS[t]}</div>
-          <div class="ic-total">전체 ${effective}개${renting?` · 대여중 ${renting}개`:''}</div>
+    const cls = avail === 0 ? 'none' : pct <= 30 ? 'few' : '';
+    return `<div class="row">
+      <div class="row-h">
+        <div class="ib ibs-${t}">${itemIcon(t,19)}</div>
+        <div class="row-m">
+          <div class="nm">${ITEM_LABELS[t]}</div>
+          <div class="sub">전체 ${effective}개${renting?` · 대여중 ${renting}개`:''}</div>
         </div>
-        <div class="ic-badge ${badgeCls}">${badgeTxt}</div>
+        <div class="av ${cls}">${avail ? `<b>${avail}</b>개 가능` : '대여 불가'}</div>
       </div>
-      <div class="ic-bar-wrap">
-        <div class="ic-bar-track">
-          <div class="ic-bar-fill" style="width:${pct}%;background:${color}"></div>
-        </div>
-        <div class="ic-bar-nums">${avail} / ${effective}</div>
-      </div>
+      <div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
     </div>`;
   }).join('');
   // 관리자 페이지가 아직 공개 요약을 만들지 않았으면 안내 표시
   const note = document.getElementById('state-note');
-  if (note) note.textContent = Object.keys(publicState).length ? '' : '· 일부 현황 지연';
+  if (note) note.textContent = Object.keys(publicState).length ? '' : '일부 현황 지연';
 }
 
 // ── 물품 이름·아이콘 ─────────────────────────────────────────────
@@ -270,15 +240,12 @@ const itemIcon = (t,sz) => ITEM_ICO_PATHS[t] ? `<svg width="${sz}" height="${sz}
 // ── 로드 ─────────────────────────────────────────────────────
 // 학생 페이지는 개인정보가 없는 경로만 읽습니다:
 //   /publicState(물품별 상태 요약) · /itemStatus(고장·분실 표시) · /itemNumbers(물품 번호) · /publicInfo(안내 문구)
+let loading = false;
 async function loadData(){
-  const dot = document.getElementById('upd-dot');
-  const timeEl = document.getElementById('upd-time');
-  const btn = document.getElementById('upd-btn');
-
-  dot.className = 'upd-dot loading';
-  timeEl.textContent = '불러오는 중...';
-  btn.disabled = true;
-
+  if(loading) return;
+  loading = true;
+  const upd = document.getElementById('upd'), btn = document.getElementById('upd-btn');
+  btn.classList.add('busy');
   try{
     const [iData, nData, pData] = await Promise.all([
       fbGet('/itemStatus'), fbGet('/itemNumbers'), fbGet('/publicState')
@@ -295,23 +262,20 @@ async function loadData(){
         if(nData[t]) ITEM_NUMBERS[t] = nData[t];
       });
     }
-
     render();
-
-    const now = new Date();
-    const pad = n => String(n).padStart(2,'0');
-    timeEl.textContent =
-      `${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} `+
-      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    dot.className = 'upd-dot';
+    const now = new Date(), pad = n => String(n).padStart(2,'0');
+    upd.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())} 기준`;
+    upd.className = '';
   } catch(e){
     if(!noticeShown){renderNotice(null);noticeShown=true;}
-    timeEl.textContent = '불러오기 실패';
-    dot.className = 'upd-dot loading';
+    upd.textContent = '불러오지 못했어요';
+    upd.className = 'bad';
   } finally{
-    btn.disabled = false;
+    loading = false;
+    btn.classList.remove('busy');
   }
 }
+document.getElementById('upd-btn').addEventListener('click', loadData);
 
 // 초기 로드 + 30초마다 자동 갱신
 loadData();
@@ -319,14 +283,11 @@ setInterval(loadData, 30000);
 </script>
 
 <!-- PWA 설치 배너 -->
-<div id="pwa-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:1000;background:white;border-top:1px solid #e2e0d8;padding:14px 18px;box-shadow:0 -4px 20px rgba(0,0,0,.1);align-items:center;gap:12px;">
-  <img src="icon-192.png" style="width:44px;height:44px;border-radius:10px;flex-shrink:0;" alt="">
-  <div style="flex:1;">
-    <b style="font-size:13px;display:block;margin-bottom:2px;">홈 화면에 추가</b>
-    <span style="font-size:11px;color:#7a7a6e;">앱처럼 빠르게 실행할 수 있어요</span>
-  </div>
-  <button id="pwa-install-btn" style="background:#2d5016;color:white;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;">설치</button>
-  <button onclick="document.getElementById('pwa-banner').style.display='none';localStorage.setItem('pwa-dismissed-public','1')" style="background:none;border:none;color:#7a7a6e;font-size:18px;cursor:pointer;padding:4px;">✕</button>
+<div id="pwa-banner" style="display:none">
+  <img src="icon-192.png" alt="">
+  <div><b>홈 화면에 추가</b>앱처럼 바로 열 수 있어요</div>
+  <button class="x" type="button" onclick="document.getElementById('pwa-banner').style.display='none';localStorage.setItem('pwa-dismissed-public','1')">닫기</button>
+  <button id="pwa-install-btn" type="button">설치</button>
 </div>
 <script>
 if('serviceWorker' in navigator){
