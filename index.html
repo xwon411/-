@@ -342,11 +342,9 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 @media(max-width:400px){.item-type-grid{grid-template-columns:repeat(2,1fr);}}
 
 /* ══ 물품관리 모바일 탭 ══ */
-.unpaid-mobile-tabs{display:none;}
+.seg.unpaid-mobile-tabs{display:none;}
 @media(max-width:768px){
-  .unpaid-mobile-tabs{display:flex;gap:6px;margin-bottom:12px;}
-  .unpaid-tab{flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface2);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--text-muted);transition:background-color .12s,border-color .12s,color .12s;}
-  .unpaid-tab.active{background:var(--accent);color:white;border-color:var(--accent);}
+  .seg.unpaid-mobile-tabs{display:flex;}
   .unpaid-section{display:none;}
   .unpaid-section.active{display:block;}
 }
@@ -665,7 +663,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
 .sbar i{display:block;height:100%;min-width:3px}
 .donut-panel{gap:14px}
 .daily-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-.daily-chips .inv-tab{display:inline-flex;align-items:center;gap:6px;font-family:var(--font)}
 .dc-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 
 /* 상태 변경 창: 의미별 묶음 + 점 */
@@ -796,17 +793,29 @@ thead th{background:#f7f6f2}
 .ul-tab.active::after,.inv-tabs .inv-tab.active::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor}
 .tab-motion{position:absolute;pointer-events:none;left:0;right:0;bottom:0;height:2px;background:currentColor}
 .ul-tab:has(.tab-motion)::after,.inv-tabs .inv-tab:has(.tab-motion)::after{display:none}
-/* 상태 필터: 알약 */
 #s-status{display:none}
-.st-chips{display:flex;gap:6px;padding:12px 20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border)}
-.st-chips::-webkit-scrollbar{display:none}
+/* 두 단계 필터: 큰 전환 버튼(.seg) + 작은 버튼(.dots) */
+.seg{display:flex;background:#eae8e1;border-radius:13px;padding:4px;width:340px;max-width:100%;margin-bottom:14px}
+.seg-b{position:relative;flex:1 1 0;min-width:0;height:38px;padding:0 4px;border:none;border-radius:10px;background:none;color:var(--text-muted);font:600 14px var(--font);white-space:nowrap;cursor:pointer}
+.seg-b.active{background:var(--surface);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg-b i,.dot-b i{font-style:normal;font-variant-numeric:tabular-nums;opacity:.72;pointer-events:none}
+.seg-b i{margin-left:5px;font-size:13px}
+.seg-b i:empty{display:none}
+.dots{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.dots::-webkit-scrollbar{display:none}
+.dots:empty{display:none}
+.dot-b,.daily-chips .inv-tab{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border:none;border-radius:10px;background:none;color:var(--text-muted);font:600 13px var(--font);white-space:nowrap;cursor:pointer}
+.dot-b.active,.daily-chips .inv-tab.active{background:var(--accent-pale);color:var(--accent);font-weight:700}
+.st-flt{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.st-flt .seg{margin:0;flex:none}
+.st-flt .dots{min-width:0}
 .st-chip{flex:none;height:34px;padding:0 14px;border:none;border-radius:18px;background:#eceae4;color:#565a53;font:600 13px var(--font);cursor:pointer}
-.st-chip.active,.sp-btn.active,.daily-chips .inv-tab.active{background:var(--accent);color:#fff}
+.st-chip.active,.sp-btn.active{background:var(--accent);color:#fff}
 .sp-btn{padding:7px 14px;font-size:12.5px;border:none;background:#eceae4;color:#565a53}
 /* 물품 현황 */
 .inv-cnt{display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 16px 0;font-size:12.5px;font-weight:500;color:var(--text-muted);white-space:nowrap}
 .inv-cnt b{margin-left:3px;font-weight:700;color:var(--text)}
-.ul-tab,.inv-tab,.unpaid-tab,.st-chip,.nav-item{user-select:none;-webkit-user-select:none}
+.ul-tab,.inv-tab,.seg-b,.dot-b,.st-chip,.nav-item{user-select:none;-webkit-user-select:none}
 .inv-item{border-radius:12px;padding:10px 4px}
 .inv-item .sbadge{border:none;padding:0!important;font-size:11px!important}
 .inv-item .sb-available{color:var(--text-muted)}
@@ -872,18 +881,16 @@ thead th{background:#f7f6f2}
   #page-rentals .search-wrap{flex-basis:100%;padding:11px 13px;border-radius:13px}
   #page-rentals .search-wrap input,#page-blacklist .search-wrap input{font-size:16px;width:100%!important}
   #page-rentals select.flt{flex:1;min-width:0}
-  .st-chips{padding:0 14px 12px;margin:0 -14px;border:none}
+  .seg{width:100%}
+  .seg-b{height:40px}
+  .st-flt{display:block;padding:0 0 12px;border:none}
+  .st-flt .dots{margin-top:8px}
   #page-inventory .section{background:none;border:none;border-radius:0;overflow:visible}
   .inv-tabs{display:flex!important;margin:0 -14px;padding:0 6px}
   .inv-tabs .inv-tab{padding:12px 13px}
   .inv-mobile-select{display:none}
   .inv-cnt{justify-content:space-between;gap:4px 8px;padding:11px 2px}
   .inv-grid{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));padding:0}
-  .unpaid-mobile-tabs{gap:0;border-bottom:1px solid var(--border)}
-  .unpaid-tab{position:relative;border:none;border-radius:0;background:none;font-size:14px;padding:12px 8px}
-  .unpaid-tab.active{background:none;color:var(--accent);font-weight:700}
-  .unpaid-tab.active::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor}
-  .unpaid-tab:has(.tab-motion)::after{display:none}
   .ul-tab{flex:1}
   /* 떠 있는 하단 메뉴, 그 옆 대여 등록 버튼 (목록을 가리지 않음) */
   .mobile-nav{left:14px;right:84px;bottom:calc(12px + env(safe-area-inset-bottom));height:62px;padding:0;border:none;border-radius:21px;box-shadow:0 6px 22px rgba(28,51,14,.16);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -923,9 +930,9 @@ thead th{background:#f7f6f2}
 
 /* ══ 터치 효과·햅틱 ══ */
 button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.btn,.st-chip,.sp-btn,.fab,.inv-item,.is-item,.med-card,.med-adj-btn,.s5-opt,.cond-opt,.item-type-btn,.mob-util-btn,.mob-undo-btn,.ms-item,.nav-item,.sidebar-util-btn{transition:transform .12s ease,background-color .14s,color .14s,border-color .14s,opacity .14s}
+.btn,.st-chip,.seg-b,.dot-b,.sp-btn,.fab,.inv-item,.is-item,.med-card,.med-adj-btn,.s5-opt,.cond-opt,.item-type-btn,.mob-util-btn,.mob-undo-btn,.ms-item,.nav-item,.sidebar-util-btn{transition:transform .12s ease,background-color .14s,color .14s,border-color .14s,opacity .14s}
 .touch-down:not(:disabled){opacity:.86}
-:is(.btn,.st-chip,.sp-btn,.inv-item,.is-item,.med-card,.med-adj-btn,.s5-opt,.cond-opt,.item-type-btn,.pw-btn):is(:active,.touch-down){transform:scale(.97);transition-duration:0s}
+:is(.btn,.st-chip,.seg-b,.dot-b,.sp-btn,.inv-item,.is-item,.med-card,.med-adj-btn,.s5-opt,.cond-opt,.item-type-btn,.pw-btn):is(:active,.touch-down){transform:scale(.97);transition-duration:0s}
 .ms-item.touch-down{background:var(--side-hover)}
 .mnav-item:is(:active,.touch-down) .ic{transform:scale(.83);transition-duration:45ms}
 /* 아이폰: 버튼 위에 투명한 스위치를 겹쳐 기본 햅틱이 나게 함 */
@@ -991,7 +998,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .mg-row.drag-ghost{border:none;border-radius:12px}
 .mg-open{width:100%;min-height:46px;margin-top:10px;border:none;border-radius:12px;background:var(--accent-pale);color:var(--accent);font:600 14px var(--font);cursor:pointer}
 .mg-form-h{display:flex;align-items:center;margin-top:10px;padding-top:6px;border-top:1px solid var(--border);font-size:14px;font-weight:700;min-height:44px}
-@media(max-width:360px){.mg-tabs .ul-tab{font-size:13px;padding:12px 3px}.inv-manage-item{font-size:14px;padding-left:10px}}
+@media(max-width:360px){.st-flt .dots{gap:0}.st-flt .dot-b{padding:0 7px;gap:5px}.mg-tabs .ul-tab{font-size:13px;padding:12px 3px}.inv-manage-item{font-size:14px;padding-left:10px}}
 /* 순서 바꾸기 손잡이 */
 .grip{flex:none;font-size:15px;line-height:1;color:var(--text-muted);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:14px 12px;margin:-14px -4px -14px -12px}.mg-row .grip{margin-left:-4px;margin-right:2px}
 .med-order-row,.inv-manage-item.drag-mode{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -1043,10 +1050,11 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .lf-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .lf-prev{position:relative}.lf-prev img{width:100%;height:190px;object-fit:contain;background:var(--bg);border-radius:14px;display:block}
 .lf-prev button{position:absolute;top:10px;right:10px}
+.lf-cats{padding:8px 16px;border-bottom:1px solid var(--border)}
 .lf-tip{font-size:12.5px;color:var(--text-muted);line-height:1.5;margin-top:2px}
 .lf-done{text-align:center;padding:18px 0 10px}
 .lf-done b{display:block;font-size:40px;letter-spacing:-.03em;color:var(--accent);line-height:1.2;margin:6px 0 8px;font-variant-numeric:tabular-nums}
-@media(max-width:768px){.lf-tools{padding:12px 14px}.lf-list{grid-template-columns:minmax(0,1fr)}.lf-row{padding:13px 14px}.lf-list .lf-row:last-child{border-bottom:none}.st-chips.lf-cats{margin:0;padding:12px 14px;border-bottom:1px solid var(--border)}}
+@media(max-width:768px){.lf-tools{padding:12px 14px}.lf-list{grid-template-columns:minmax(0,1fr)}.lf-row{padding:13px 14px}.lf-list .lf-row:last-child{border-bottom:none}.lf-cats{padding:8px 10px}}
 /* 아이폰 기본 날짜 칸은 자체 너비·높이를 가져서 옆 칸을 덮으므로 다른 입력 칸과 같은 크기로 맞춘다 */
 .fg{min-width:0}
 @media(max-width:768px){
@@ -1157,13 +1165,14 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
         </select>
         <select class="flt" id="s-status" onchange="_invNumFilter='';renderRentals(true)">
           <option value="active" selected>진행 중</option>
+          <option value="done">완료</option>
           <option value="">전체 상태</option>
           <option value="renting">대여중</option>
           <option value="returned">반납완료</option>
           <option value="unpaid">미납</option>
           <option value="broken">고장</option>
           <option value="lost">분실</option>
-          <option value="paid">납부완료 (연체료·분실비·고장비)</option>
+          <option value="paid">납부완료 (분실비·고장비)</option>
         </select>
         <select class="flt" id="s-day" onchange="_invNumFilter='';renderRentals(true)">
           <option value="">전체 요일</option>
@@ -1173,7 +1182,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
         <button class="btn btn-ghost btn-sm" id="backup-btn" onclick="exportBackup()" title="전체 데이터를 JSON 파일로 저장 (Firebase 콘솔에서 그대로 복구 가능)">백업 다운로드</button>
       </div>
     </div>
-    <div class="st-chips" id="s-status-chips"></div>
+    <div class="st-flt"><div class="seg" id="s-status-seg" role="group" aria-label="진행 상태"></div><div class="dots" id="s-status-dots" role="group" aria-label="세부 상태"></div></div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>#</th><th>이름</th><th>연락처</th><th>학부</th><th>물품</th><th>번호</th><th>대여일시</th><th>반납일시</th><th>상태</th><th>처리</th></tr></thead>
       <tbody id="tbl-rentals"></tbody>
@@ -1211,9 +1220,9 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
   <div class="page-header"><div><div class="page-title">이상 물품</div><div class="page-sub">미납 · 고장 · 분실 내역 및 물품 이상 현황</div></div></div>
 
   <!-- 모바일 섹션 탭 -->
-  <div class="unpaid-mobile-tabs">
-    <button class="unpaid-tab active" id="utab-1" onclick="switchUnpaidTab(1)">대여 이상 내역</button>
-    <button class="unpaid-tab" id="utab-2" onclick="switchUnpaidTab(2)">물품 자체 이상</button>
+  <div class="seg unpaid-mobile-tabs">
+    <button class="seg-b active" id="utab-1" aria-pressed="true" onclick="switchUnpaidTab(1)">대여 이상 내역<i id="utab-1-n"></i></button>
+    <button class="seg-b" id="utab-2" aria-pressed="false" onclick="switchUnpaidTab(2)">물품 자체 이상<i id="utab-2-n"></i></button>
   </div>
 
   <!-- 섹션 1: 대여 기록 기반 이상 목록 (사람 정보 있음) -->
@@ -1239,9 +1248,9 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 <div class="page" id="page-blacklist">
   <div class="page-header"><div><div class="title-row"><div class="page-title">대여 제한 시스템</div><button class="pt-nu" id="bl-new-pill" style="display:none" onclick="toggleBlNewOnly()"></button></div><div class="page-sub">미납·분실 대상자 — 납부 시 자동 해제</div></div></div>
   <!-- 탭 -->
-  <div class="ul-tabs">
-    <button id="bl-tab-active" class="ul-tab active" onclick="switchBlTab('active')">현재 등재</button>
-    <button id="bl-tab-history" class="ul-tab" onclick="switchBlTab('history')">해제 이력</button>
+  <div class="seg">
+    <button id="bl-tab-active" class="seg-b active" aria-pressed="true" onclick="switchBlTab('active')">현재 등재<i id="bl-tab-active-n"></i></button>
+    <button id="bl-tab-history" class="seg-b" aria-pressed="false" onclick="switchBlTab('history')">해제 이력<i id="bl-tab-history-n"></i></button>
   </div>
   <!-- 현재 등재 필터 -->
   <div id="bl-filter-wrap" class="section" style="margin-bottom:14px">
@@ -1336,13 +1345,13 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 <div class="page" id="page-lost">
   <div class="page-header"><div><div class="page-title">분실물 관리</div><div class="page-sub">등록하면 몇 분 안에 학생용 분실물 사이트에 나타납니다</div></div>
     <button class="btn btn-primary" onclick="openLostAdd()">＋ 분실물 등록</button></div>
-  <div class="ul-tabs">
-    <button id="lf-tab-keep" class="ul-tab active" onclick="switchLostTab('keep')">보관중</button>
-    <button id="lf-tab-done" class="ul-tab" onclick="switchLostTab('done')">처리 완료</button>
+  <div class="seg">
+    <button id="lf-tab-keep" class="seg-b active" aria-pressed="true" onclick="switchLostTab('keep')">보관중<i id="lf-tab-keep-n"></i></button>
+    <button id="lf-tab-done" class="seg-b" aria-pressed="false" onclick="switchLostTab('done')">처리 완료<i id="lf-tab-done-n"></i></button>
   </div>
   <div class="section">
     <div class="lf-tools"><div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="lf-q" placeholder="물품명, 장소, 특징, 번호" aria-label="분실물 검색" oninput="renderLost()"></div></div>
-    <div class="st-chips lf-cats" id="lf-cats"></div>
+    <div class="dots lf-cats" id="lf-cats"></div>
     <div class="lf-list" id="lf-list"></div>
   </div>
 </div>
@@ -2744,17 +2753,36 @@ const PAGE_SIZE=20;
 let currentPage=1;
 let totalPages=1;
 
-// 상태 필터 알약 — 실제 값은 숨겨둔 s-status 선택 상자에 그대로 저장
-const STATUS_CHIPS=[['active','진행 중'],['','전체'],['renting','대여중'],['unpaid','미납'],['returned','반납완료'],['broken','고장'],['lost','분실'],['paid','납부완료']];
-function renderStatusChips(){
-  const box=document.getElementById('s-status-chips'),cur=document.getElementById('s-status').value;
-  if(!box.children.length)box.innerHTML=STATUS_CHIPS.map(([v,l])=>`<button class="st-chip" data-v="${v}" onclick="setStatusFilter('${v}')">${l}</button>`).join('');
-  box.querySelectorAll('.st-chip').forEach(b=>{const on=b.dataset.v===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
+// 상태 필터 두 단계 — 실제 값은 숨겨둔 s-status 선택 상자에 그대로 저장
+// 연체료만 낸 건은 아직 반납 전이라 '진행 중 > 미납'에 넣음. 분실비·고장비를 낸 건은 처리가 끝난 것
+const STATUS_SETS={renting:['renting'],unpaid:['unpaid','unpaid_paid'],broken:['broken'],lost:['lost'],returned:['returned'],paid:['lost_paid','broken_paid']};
+const STATUS_SUBS={renting:['대여중','--s-renting'],unpaid:['미납','--s-unpaid'],broken:['고장','--s-broken'],lost:['분실','--s-lost'],returned:['반납완료','--s-returned'],paid:['납부완료','--s-unpaid-paid']};
+const STATUS_GROUPS=[['active','진행 중',['renting','unpaid','broken','lost']],['done','완료',['returned','paid']],['','전체',[]]];
+STATUS_GROUPS.forEach(([v,,subs])=>{if(v)STATUS_SETS[v]=subs.flatMap(k=>STATUS_SETS[k]);});
+const inStatus=(r,v)=>!v||STATUS_SETS[v].includes(r.status);
+function setSegOn(b,on){b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
+// list: 검색·물품·요일까지 적용한 목록 (건수도 지금 찾는 조건에 맞게)
+function renderStatusFilter(list){
+  const cur=document.getElementById('s-status').value;
+  const g=STATUS_GROUPS.find(([v,,subs])=>v===cur||subs.includes(cur));
+  const seg=document.getElementById('s-status-seg'),dots=document.getElementById('s-status-dots');
+  if(!seg.children.length)seg.innerHTML=STATUS_GROUPS.map(([v,l])=>`<button class="seg-b" data-v="${v}" onclick="setStatusFilter('${v}')">${l}<i></i></button>`).join('');
+  if(dots.dataset.g!==g[0]||!dots.dataset.ready){
+    dots.dataset.g=g[0];dots.dataset.ready='1';
+    dots.innerHTML=g[2].map(k=>`<button class="dot-b" data-v="${k}" onclick="setStatusFilter('${k}')"><span class="dc-dot" style="background:var(${STATUS_SUBS[k][1]})"></span>${STATUS_SUBS[k][0]}<i></i></button>`).join('');
+  }
+  seg.querySelectorAll('.seg-b').forEach(b=>setSegOn(b,b.dataset.v===g[0]));
+  dots.querySelectorAll('.dot-b').forEach(b=>setSegOn(b,b.dataset.v===cur));
+  [...seg.children,...dots.children].forEach(b=>{b.querySelector('i').textContent=list.filter(r=>inStatus(r,b.dataset.v)).length;});
 }
-function setStatusFilter(v){document.getElementById('s-status').value=v;_invNumFilter='';renderRentals(true);}
+// 켜진 세부 상태를 한 번 더 누르면 그 묶음 전체로
+function setStatusFilter(v){
+  const el=document.getElementById('s-status'),g=STATUS_GROUPS.find(x=>x[2].includes(v));
+  v=g&&el.value===v?g[0]:v;
+  el.value=v;_invNumFilter='';renderRentals(true);
+}
 function renderRentals(resetPage=false){
   if(resetPage) currentPage=1;
-  renderStatusChips();
   const q=(document.getElementById('s-search').value||'').toLowerCase();
   const fi=document.getElementById('s-item').value,fs=document.getElementById('s-status').value;
   const fd=document.getElementById('s-day').value;
@@ -2763,11 +2791,9 @@ function renderRentals(resetPage=false){
   if(q)list=list.filter(r=>(r.name||'').toLowerCase().includes(q)||(r.phone||'').includes(q)||(qd&&(r.phone||'').replace(/\D/g,'').includes(qd)));
   if(_invNumFilter)list=list.filter(r=>String(r.itemNum)===_invNumFilter);
   if(fi)list=list.filter(r=>r.item===fi);
-  // 진행 중: 반납완료 + 분실비 납부(처리 끝남)는 숨김. 연체료 납부는 아직 반납 전이라 표시
-  if(fs==='active')list=list.filter(r=>r.status!=='returned'&&r.status!=='lost_paid'&&r.status!=='broken_paid');
-  else if(fs==='paid')list=list.filter(r=>r.status==='unpaid_paid'||r.status==='lost_paid'||r.status==='broken_paid');
-  else if(fs)list=list.filter(r=>r.status===fs);
   if(fd!=='')list=list.filter(r=>r.date&&new Date(r.date).getDay()===parseInt(fd));
+  renderStatusFilter(list);
+  list=list.filter(r=>inStatus(r,fs));
 
   totalPages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
   if(currentPage>totalPages) currentPage=totalPages;
@@ -2807,9 +2833,7 @@ function goPage(p){
   document.getElementById('tbl-rentals')?.closest('.tbl-wrap')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function switchUnpaidTab(n){
-  const old=document.querySelector('.unpaid-tab.active')?.getBoundingClientRect();
-  document.querySelectorAll('.unpaid-tab').forEach((t,i)=>t.classList.toggle('active',i+1===n));
-  moveUnderline(document.querySelector('.unpaid-tab.active'),old);
+  document.querySelectorAll('.unpaid-mobile-tabs .seg-b').forEach((t,i)=>setSegOn(t,i+1===n));
   document.querySelectorAll('.unpaid-section').forEach((s,i)=>s.classList.toggle('active',i+1===n));
 }
 function renderUnpaid(){
@@ -2840,6 +2864,8 @@ function renderUnpaid(){
     })
     .filter(({type})=>ITEM_NUMBERS[type]); // 유효한 물품 타입만
 
+  document.getElementById('utab-1-n').textContent=list.length;
+  document.getElementById('utab-2-n').textContent=directItems.length;
   const tb2=document.getElementById('tbl-item-cond');
   if(!directItems.length){
     tb2.innerHTML=emptyRow(4,'물품 자체 이상 없음');
@@ -3633,6 +3659,8 @@ function renderBlacklist(){
   const sf=document.getElementById('bl-filter')?.value||'';
   // 카드 = 대여 건 하나 (같은 사람이라도 물품이 다르면 카드가 따로)
   let recs=rentals.filter(isBL);
+  document.getElementById('bl-tab-active-n').textContent=recs.length;
+  document.getElementById('bl-tab-history-n').textContent=new Set(rentals.filter(r=>r.wasBlacklisted&&!isBL(r)).map(r=>smsKey(r.name,r.phone))).size; // 해제 이력은 사람별 카드
   if(q)recs=recs.filter(r=>(r.name||'').toLowerCase().includes(q)||(r.phone||'').includes(q)||(r.dept||'').toLowerCase().includes(q));
   // 사유 필터 (장기미납 = 반납 기한 지나고 7일 이상 미납)
   if(sf)recs=recs.filter(r=>sf==='long'?isLongUnpaid(r):r.status===sf);
@@ -4067,10 +4095,8 @@ let _blTab='active';
 function switchBlTab(tab){
   _blTab=tab;
   const isActive=tab==='active';
-  const old=document.querySelector('#page-blacklist .ul-tab.active')?.getBoundingClientRect();
-  document.getElementById('bl-tab-active').classList.toggle('active',isActive);
-  document.getElementById('bl-tab-history').classList.toggle('active',!isActive);
-  moveUnderline(document.querySelector('#page-blacklist .ul-tab.active'),old);
+  setSegOn(document.getElementById('bl-tab-active'),isActive);
+  setSegOn(document.getElementById('bl-tab-history'),!isActive);
   document.getElementById('bl-filter-wrap').style.display=isActive?'':'none';
   document.getElementById('bl-grid').style.display=isActive?'':'none';
   document.getElementById('bl-history-wrap').style.display=isActive?'none':'';
@@ -5835,13 +5861,13 @@ function setLostCat(c){lfCat=lfCat===c?'':c;renderLost();}
 function renderLost(){
   const all=lfItems||[],pool=all.filter(x=>lfKeeping(x)===(lfTab==='keep'));
   const nKeep=all.filter(lfKeeping).length;
-  lfEl('lf-tab-keep').textContent=lfItems?`보관중 ${nKeep}`:'보관중';
-  lfEl('lf-tab-done').textContent=lfItems?`처리 완료 ${all.length-nKeep}`:'처리 완료';
-  lfEl('lf-tab-keep').classList.toggle('active',lfTab==='keep');
-  lfEl('lf-tab-done').classList.toggle('active',lfTab==='done');
+  lfEl('lf-tab-keep-n').textContent=lfItems?nKeep:'';
+  lfEl('lf-tab-done-n').textContent=lfItems?all.length-nKeep:'';
+  setSegOn(lfEl('lf-tab-keep'),lfTab==='keep');
+  setSegOn(lfEl('lf-tab-done'),lfTab==='done');
   const cats=LF_CATS.filter(c=>pool.some(x=>x.cat===c));
   lfEl('lf-cats').style.display=cats.length>1?'':'none';
-  lfEl('lf-cats').innerHTML=[['','전체'],...cats.map(c=>[c,c])].map(([v,l])=>`<button class="st-chip${lfCat===v?' active':''}" onclick="setLostCat('${v}')">${l}</button>`).join('');
+  lfEl('lf-cats').innerHTML=[['','전체'],...cats.map(c=>[c,c])].map(([v,l])=>`<button class="dot-b${lfCat===v?' active':''}" aria-pressed="${lfCat===v}" onclick="setLostCat('${v}')">${l}<i>${v?pool.filter(x=>x.cat===v).length:pool.length}</i></button>`).join('');
   const box=lfEl('lf-list'),msg=t=>`<div class="mg-empty">${t}</div>`;
   if(!lfItems){box.innerHTML=msg(lfErrMsg?`${esc(lfErrMsg)}<br><button class="btn btn-ghost" style="margin-top:14px" onclick="loadLost()">다시 시도</button>`:'불러오는 중…');return;}
   const q=lfEl('lf-q').value.trim().toLowerCase();
