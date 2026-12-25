@@ -16,7 +16,7 @@
 --req:#a83226;--req-p:#fbe3df;--req-l:#e9b4ac;--sel:#2c55a5;--sel-p:#e4ecfa;--sel-l:#b4c7ea;--gen:#6e5600;--gen-p:#fcf1c4;--gen-l:#e6d283;--line:#4a4d47;color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%}html,body{overscroll-behavior-x:none}
 body{font-family:var(--font);font-size:14px;line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh;letter-spacing:-.005em;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
 body.lock{overflow:hidden}
 button{font-family:var(--font);color:inherit;border:0;background:none;cursor:pointer;text-align:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -46,7 +46,7 @@ main{padding-block:16px 36px}
 
 /* 로드맵: 학기 8칸이 한 장. 선은 #wires에 그린다 */
 .sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
-#scr{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#scr{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:none;-webkit-overflow-scrolling:touch}
 #fit{position:relative}
 #mapbox{position:relative;display:grid;--w:104px;--g:24px;grid-template-columns:repeat(8,var(--w));column-gap:var(--g);row-gap:17px;padding:0 calc(var(--g)/2) 18px;width:max-content;transform-origin:0 0}
 #mapbox h2{grid-row:1;font-size:13px;font-weight:700;text-align:center;margin:0 -12px;padding:11px 0 10px;border-bottom:1px solid var(--border)}
@@ -268,7 +268,7 @@ const left=y=>(y-1)*scr.clientWidth/ys.length;
 let K=1;
 // 화면 폭에 맞춰 놓기. 전체는 한 장을 줄여서, 학년은 두 학기가 폭에 꼭 맞게
 const lay=()=>{const m=$('mapbox'),f=$('fit'),w=wide.matches,cw=scr.clientWidth;if(drawn!==shown().join())paint();const wn=win()&&!yr?ys.length:0,n=PS.length*2,sub=n<8||wn>0;K=1;
- scr.className=(w?'':yr?'one snap':wn?'win':'all')+(sub?' sub':'');m.style.transform='';f.style.cssText='';if(!wn)m.querySelectorAll('h2').forEach(h=>h.style.scrollSnapAlign='');m.style.gridTemplateColumns=`repeat(${n},var(--w))`;
+ scr.className=(w?'':yr?'one snap':wn?'win':'all')+(sub?' sub':'');m.style.transform='';f.style.cssText='';at=0;if(!wn)m.querySelectorAll('h2').forEach(h=>h.style.scrollSnapAlign='');m.style.gridTemplateColumns=`repeat(${n},var(--w))`;
  scr.parentNode.style.maxWidth=w&&sub?n*230+'px':'';
  if(w){m.style.removeProperty('--w');m.style.removeProperty('--g');scr.style.height='';wires();return 1}
  // 여러 학년을 함께 볼 때는 칸을 좁혀 글자가 덜 작아지게
@@ -295,9 +295,13 @@ wide.addEventListener('change',()=>{ys=wide.matches?[]:[1];yr=ys[0]||0;years();m
 // 손으로 밀어 넘겼을 때 버튼도 따라가기
 let at=0;const near=()=>Math.min(5-ys.length,Math.max(1,Math.round(scr.scrollLeft*ys.length/scr.clientWidth)+1));
 const stops=()=>$('mapbox').querySelectorAll('h2').forEach((h,i)=>{const y=i/2+1;h.style.scrollSnapAlign=i%2||y>5-ys.length||at&&Math.abs(y-at)>1?'none':'start'});
-scr.addEventListener('touchstart',e=>{if(e.touches.length>1||!win()||yr)return;at=near();stops()},{passive:true});
-scr.addEventListener('wheel',()=>{if(at){at=0;if(win()&&!yr)stops()}},{passive:true});
-scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=at&&n>1?Math.max(at-1,Math.min(at+1,near())):near();if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}},{passive:true});
+scr.addEventListener('touchstart',e=>{if(e.touches.length>1||!win())return;at=near();stops()},{passive:true});
+// 끝에서 더 밀어도 브라우저가 이전 페이지로 나가지 않게
+let hx=null,hy=0;
+scr.addEventListener('touchstart',e=>{hx=e.touches.length===1?e.touches[0].clientX:null;hy=e.touches[0].clientY},{passive:true});
+scr.addEventListener('touchmove',e=>{if(hx===null||!e.cancelable)return;const dx=e.touches[0].clientX-hx,dy=e.touches[0].clientY-hy;if(Math.abs(dx)>Math.abs(dy)&&(dx>0?scr.scrollLeft<=1:scr.scrollLeft>=scr.scrollWidth-scr.clientWidth-1))e.preventDefault();else hx=null},{passive:false});
+scr.addEventListener('wheel',()=>{if(at){at=0;if(win())stops()}},{passive:true});
+scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=at?Math.max(at-1,Math.min(at+1,near())):near();if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}},{passive:true});
 let lastW=0;
 const map=()=>{if($('p-map').hidden)return;busy=0;lay();if(win()){busy=1;scr.scrollLeft=left(ys[0]);requestAnimationFrame(()=>{if(busy===1)busy=0})}};
 const ro=new ResizeObserver(()=>{if(scr.clientWidth&&scr.clientWidth!==lastW){lastW=scr.clientWidth;map()}});ro.observe(scr);
