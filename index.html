@@ -192,7 +192,10 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .sb-broken-paid{background:var(--sb-broken-paid-bg);color:var(--s-broken-paid);}.sb-broken-paid::before{background:var(--s-broken-paid);}
 @keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;}
-.modal-overlay.open{display:flex;}
+.modal-overlay.open,.modal-overlay.closing{display:flex;}
+.modal-overlay.closing{pointer-events:none}
+.bar-grow{transform-origin:left;animation:barGrow .5s cubic-bezier(.2,.78,.24,1) backwards}
+@keyframes barGrow{from{transform:scaleX(0)}}
 .modal{background:var(--surface);border-radius:14px;width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.18);animation:mIn .12s ease-out;}
 @keyframes mIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:10;}
@@ -1030,7 +1033,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .sms-send{display:flex;gap:8px;margin-top:4px}.sms-send .btn{flex:1;justify-content:center;min-height:42px}
 .sms-acc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted)}.sms-acc b{flex:1;min-width:0;font-weight:600;color:var(--text)}
 .sms-hint{font-size:12px;color:var(--text-muted);line-height:1.5}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.modal,.toast{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.modal,.toast,.bar-grow{animation:none!important}}
 /* ═════════ 분실물 관리 ═════════ */
 .lf-tools{display:flex;gap:8px;padding:14px 20px;border-bottom:1px solid var(--border)}
 .lf-tools .search-wrap{flex:1;min-width:0}.lf-tools .search-wrap input{width:100%;font-size:14px}
@@ -1164,12 +1167,12 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
       <div class="section-title">전체 내역</div>
       <div class="section-actions">
         <div class="search-wrap"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input type="text" id="s-search" placeholder="이름, 연락처 검색" oninput="afterTyping('rentals',()=>{_invNumFilter='';renderRentals(true)},200)"></div>
-        <select class="flt" id="s-item" onchange="_invNumFilter='';renderRentals(true)">
+        <select class="flt" id="s-item" onchange="_invNumFilter='';renderRentals(true);swapRentals()">
           <option value="">전체 물품</option>
           <option value="umbrella">약속우산</option><option value="charger">충전기</option>
           <option value="calculator">공학용 계산기</option><option value="multitap">멀티탭</option><option value="heatpack">찜질팩</option>
         </select>
-        <select class="flt" id="s-status" onchange="_invNumFilter='';renderRentals(true)">
+        <select class="flt" id="s-status" onchange="_invNumFilter='';renderRentals(true);swapRentals()">
           <option value="active" selected>진행 중</option>
           <option value="done">완료</option>
           <option value="">전체 상태</option>
@@ -1180,7 +1183,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
           <option value="lost">분실</option>
           <option value="paid">납부완료 (분실비·고장비)</option>
         </select>
-        <select class="flt" id="s-day" onchange="_invNumFilter='';renderRentals(true)">
+        <select class="flt" id="s-day" onchange="_invNumFilter='';renderRentals(true);swapRentals()">
           <option value="">전체 요일</option>
           <option value="0">일요일</option><option value="1">월요일</option><option value="2">화요일</option>
           <option value="3">수요일</option><option value="4">목요일</option><option value="5">금요일</option><option value="6">토요일</option>
@@ -1373,7 +1376,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
     <div class="section-header">
       <div class="section-title">재고 현황</div>
       <div class="section-actions">
-        <select class="flt" id="med-cat-filter" onchange="renderMedicine()">
+        <select class="flt" id="med-cat-filter" onchange="renderMedicine();swapIn(document.getElementById('med-grid'))">
           <option value="" id="med-cat-all">전체 종류</option>
         </select>
         <button class="btn btn-ghost btn-sm" onclick="openMedManageModal()">품목 관리</button>
@@ -2785,7 +2788,7 @@ function renderStatusFilter(list){
 function setStatusFilter(v){
   const el=document.getElementById('s-status'),g=STATUS_GROUPS.find(x=>x[2].includes(v));
   v=g&&el.value===v?g[0]:v;
-  el.value=v;_invNumFilter='';renderRentals(true);
+  el.value=v;_invNumFilter='';renderRentals(true);swapRentals();
 }
 function renderRentals(resetPage=false){
   if(resetPage) currentPage=1;
@@ -2833,14 +2836,19 @@ function renderRentals(resetPage=false){
 
 function goPage(p){
   if(p<1||p>totalPages) return;
+  const x=p>currentPage?20:-20;
   currentPage=p;
-  renderRentals();
+  renderRentals();swapRentals(x);
   // 테이블 상단으로 스크롤
   document.getElementById('tbl-rentals')?.closest('.tbl-wrap')?.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function switchUnpaidTab(n){
   document.querySelectorAll('.unpaid-mobile-tabs .seg-b').forEach((t,i)=>setSegOn(t,i+1===n));
-  document.querySelectorAll('.unpaid-section').forEach((s,i)=>s.classList.toggle('active',i+1===n));
+  document.querySelectorAll('.unpaid-section').forEach((s,i)=>{
+    const on=i+1===n,was=s.classList.contains('active');
+    s.classList.toggle('active',on);
+    if(on&&!was&&innerWidth<=768)swapIn(s,n===2?20:-20);
+  });
 }
 function renderUnpaid(){
   // 섹션 1: 대여 기록 기반 (사람 정보 있음)
@@ -2921,7 +2929,7 @@ async function restoreItemFromUnpaid(key,type,num){
 
 // ══ INVENTORY ══
 let _invFilter=''; // 물품 현황: 이 상태만 보기 ('' = 전체)
-function toggleInvFilter(k){_invFilter=_invFilter===k?'':k;renderInventory();}
+function toggleInvFilter(k){_invFilter=_invFilter===k?'':k;renderInventory();swapIn(document.getElementById('inv-grid'));}
 function renderInventory(){
   document.getElementById('inv-tabs').innerHTML=Object.keys(ITEM_NUMBERS).map(t=>
     `<div class="inv-tab${t===currentInvTab?' active':''}" onclick="switchInvTab('${t}')">${ITEM_LABELS[t]}</div>`
@@ -2967,6 +2975,7 @@ function switchInvTab(t){
   box.scrollLeft=x;
   const tab=box.querySelector('.active');
   moveUnderline(tab,old);
+  swapIn(document.getElementById('inv-grid'));
   if(tab)box.scrollTo({left:tab.offsetLeft-(box.clientWidth-tab.offsetWidth)/2,behavior:'smooth'});
 }
 
@@ -4099,6 +4108,7 @@ function goRentals(name){
 // ── 블랙리스트 탭 전환 ──
 let _blTab='active';
 function switchBlTab(tab){
+  const changed=_blTab!==tab;
   _blTab=tab;
   const isActive=tab==='active';
   setSegOn(document.getElementById('bl-tab-active'),isActive);
@@ -4107,6 +4117,7 @@ function switchBlTab(tab){
   document.getElementById('bl-grid').style.display=isActive?'':'none';
   document.getElementById('bl-history-wrap').style.display=isActive?'none':'';
   if(!isActive) renderBlHistory();
+  if(changed)swapIn(document.getElementById(isActive?'bl-grid':'bl-history-wrap'),isActive?-20:20);
 }
 
 // ── 블랙리스트 해제 이력 렌더 ──
@@ -4164,6 +4175,7 @@ function toggleBlhMore(id,btn,n){
   const el=document.getElementById(id);if(!el)return;
   const open=el.style.display==='none';
   el.style.display=open?'flex':'none';
+  if(open)swapIn(el);
   btn.textContent=open?'접기':`이전 기록 ${n}건 더보기`;
 }
 function goInvRentals(){
@@ -4498,7 +4510,26 @@ function showPage(id){
   if(id==='medicine'){renderMedicine();renderMedLog();renderMedStats();}
   updateStats();
 }
-function openModal(id){document.getElementById(id).classList.add('open');}
+function openModal(id){
+  // 닫히는 중인 창이 있으면 바로 치우고 연다
+  document.querySelectorAll('.modal-overlay.closing').forEach(el=>{el._exit?.forEach(a=>a.cancel());el.classList.remove('closing');});
+  document.getElementById(id).classList.add('open');
+}
+// 창 닫기: 열릴 때처럼 짧게 사라진다. 끌어내려 닫은 창은 이미 내려가 있으므로 바로 치운다
+function hideModal(el){
+  if(!el.classList.contains('open'))return;
+  const panel=el.querySelector('.modal'),dragged=panel?.style.transform;
+  el.classList.remove('open');
+  if(dragged||!panel?.animate||reduceMotion.matches)return;
+  el.classList.add('closing');
+  const opt={duration:160,easing:'ease-in',fill:'forwards'};
+  const run=el._exit=[el.animate([{opacity:1},{opacity:0}],opt),panel.animate([{transform:'none'},{transform:innerWidth<=768?'translateY(60px)':'translateY(8px)'}],opt)];
+  const done=()=>{if(el._exit!==run)return;el._exit=null;el.classList.remove('closing');run.forEach(a=>a.cancel());};
+  run[0].finished.then(done,done);
+}
+// 직접 누른 탭·필터·쪽 이동에만 쓰는 목록 전환 (검색어 입력·자동 갱신에는 쓰지 않아 느려지지 않음)
+function swapIn(el,x=0){motion(el,[{opacity:.2,transform:x?`translateX(${x}px)`:'translateY(8px)'},{opacity:1,transform:'none'}],220);}
+function swapRentals(x){swapIn(document.getElementById('tbl-rentals').closest('.tbl-wrap'),x);}
 // Esc: 가장 위에 열린 창 닫기 (자동완성 목록·편집 중인 입력칸은 각자 Esc를 먼저 처리)
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented)return;
@@ -4515,7 +4546,7 @@ function closeModal(id){
   if(id==='modal-manage'&&_dragMode) toggleDragMode();
   // 의약품 순서 변경 중에 창을 닫으면 바뀐 순서를 저장
   if(id==='modal-med-manage'&&_medOrderMode) toggleMedOrderMode();
-  document.getElementById(id).classList.remove('open');
+  hideModal(document.getElementById(id));
 }
 // 방금 한 작업을 알림에서 바로 되돌리기 — 그 사이 다른 작업을 했거나 새로고침됐으면 엉뚱한 걸 되돌리지 않음
 function undoOption(){
@@ -4537,7 +4568,8 @@ function toast(msg,type='inf',action=null){
     b.onclick=()=>{el.remove();action.fn();};
     el.appendChild(b);
   }
-  c.appendChild(el);setTimeout(()=>el.remove(),action?7000:3500);
+  c.appendChild(el);
+  setTimeout(()=>{const a=motion(el,[{opacity:1},{opacity:0,transform:'translateY(-6px)'}],180),gone=()=>el.remove();a?a.finished.then(gone,gone):gone();},action?7000:3500);
   if(type==='ok')buzz(16);else if(type==='err')buzz([30,50,30]);
 }
 // 저장 중 표시 — 0.25초 이상 걸리는 저장에만 표시(빠른 저장은 깜빡임 방지)
@@ -4619,7 +4651,7 @@ function renderTurnover(list){
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">누적 대여</div>
 
       <div style="width:100%;height:4px;background:var(--surface2);border-radius:10px;overflow:hidden;margin-bottom:6px">
-        <div style="height:100%;width:${returnRate}%;background:${barColor};border-radius:10px;transition:width .6s"></div>
+        <div class="bar-grow" style="height:100%;width:${returnRate}%;background:${barColor};border-radius:10px;transition:width .6s"></div>
       </div>
 
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted)">
@@ -4666,7 +4698,7 @@ function renderDept(list){
   wrap.innerHTML=sorted.map(([dept,cnt])=>`
     <div class="dept-row">
       <div class="dept-lbl" title="${esc(dept)}">${esc(dept)}</div>
-      <div class="dept-track"><div class="dept-fill" style="width:${Math.round(cnt/mx*100)}%"></div></div>
+      <div class="dept-track"><div class="dept-fill bar-grow" style="width:${Math.round(cnt/mx*100)}%"></div></div>
       <div class="dept-val">${cnt}</div>
     </div>`).join('');
 }
@@ -4769,7 +4801,7 @@ function openChartDetail(){
   renderDailyDetailChart();
 }
 function closeChartDetail(){
-  document.getElementById('modal-chart-detail').classList.remove('open');
+  hideModal(document.getElementById('modal-chart-detail'));
   document.body.style.overflow='';
   _charts['daily-detail']?.destroy();
   delete _charts['daily-detail'];
@@ -5067,7 +5099,7 @@ function refreshMedStatsIfVisible(){if(_activePage()==='medicine')renderMedStats
 
 // 재고 현황: 작은 칸 (윗줄 이름·수량, 아랫줄 종류). '부족한 것만 보기'를 켜면 부족 품목만
 let _medLowOnly=false;
-function toggleMedLowOnly(){_medLowOnly=!_medLowOnly;renderMedicine();}
+function toggleMedLowOnly(){_medLowOnly=!_medLowOnly;renderMedicine();swapIn(document.getElementById('med-grid'));}
 function renderMedicine(){
   const cat=document.getElementById('med-cat-filter').value;
   const low=MED_LOW_THRESHOLD;
@@ -5187,7 +5219,7 @@ function renderMedStats(){
         <div style="display:flex;align-items:center;gap:7px">
           <div style="font-size:10px;color:var(--text-muted);width:90px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(name)}</div>
           <div style="flex:1;height:10px;background:var(--surface2);border-radius:20px;overflow:hidden">
-            <div style="height:100%;width:${Math.round(cnt/maxVal*100)}%;background:${barColors[i]||barColors[7]};border-radius:20px;transition:width .6s cubic-bezier(.34,1.56,.64,1)"></div>
+            <div class="bar-grow" style="height:100%;width:${Math.round(cnt/maxVal*100)}%;background:${barColors[i]||barColors[7]};border-radius:20px;transition:width .6s cubic-bezier(.34,1.56,.64,1)"></div>
           </div>
           <div style="font-family:var(--font);font-size:10px;font-weight:700;color:var(--text);min-width:22px;text-align:right">${cnt}</div>
         </div>`)
@@ -5815,7 +5847,7 @@ async function clearMedLog(){
 
 // ══ 터치 효과·햅틱 (야구 앱 INNING과 같은 방식) ══
 // 안드로이드: navigator.vibrate / 아이폰: 버튼 위에 겹친 스위치(input switch)의 기본 햅틱
-// ══ 분실물 관리 ══ 관리대장 시트(Apps Script 서버)에 등록·처리. 학생용 lost.html은 그 시트를 읽음
+// ══ 분실물 관리 ══ 관리대장 시트(Apps Script 서버)에 등록·처리. 학생용 public.html의 분실물 탭은 그 시트를 읽음
 const LOST_API='https://script.google.com/macros/s/AKfycbwVYBrpcjMyj9l4vABY_nbtQk30xvwFzU4gI0SumjcGznO-EC5BiCMzO5G9ctxf-Ji1/exec'; // Apps Script 배포 주소 (https://script.google.com/macros/s/…/exec)
 const LF_CATS=['전자기기','지갑·카드','신분증','가방','의류','필기구·문구','도서','우산','기타'];
 const LF_METHODS=['학생증','모바일 학생증','신분증'];
@@ -5862,8 +5894,8 @@ async function loadLost(){
   catch(e){lfErrMsg=e.message;if(lfItems)toast(e.message,'err');}
   lfBusy=false;renderLost();
 }
-function switchLostTab(t){lfTab=t;lfCat='';renderLost();}
-function setLostCat(c){lfCat=lfCat===c?'':c;renderLost();}
+function switchLostTab(t){if(lfTab===t)return;lfTab=t;lfCat='';renderLost();swapIn(lfEl('lf-list'),t==='done'?20:-20);}
+function setLostCat(c){lfCat=lfCat===c?'':c;renderLost();swapIn(lfEl('lf-list'));}
 function renderLost(){
   const all=lfItems||[],pool=all.filter(x=>lfKeeping(x)===(lfTab==='keep'));
   const nKeep=all.filter(lfKeeping).length;

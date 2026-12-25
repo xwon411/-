@@ -9,16 +9,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="대여 현황">
 <meta property="og:type" content="website">
-<meta property="og:title" content="농생대 학생회 물품 대여 현황">
-<meta property="og:description" content="농생대 학생회 물품 실시간 대여 가능 현황 · 내 대여 조회">
+<meta property="og:title" content="농생대 학생회 물품 대여 · 분실물">
+<meta property="og:description" content="지금 빌릴 수 있는 물품과 보관 중인 분실물을 확인하세요">
 <meta property="og:image" content="https://xwon411.github.io/-/icon-512.png">
 <meta property="og:url" content="https://xwon411.github.io/-/public.html">
 <link rel="manifest" href="manifest-public.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>농생대 학생회 물품 대여 현황</title>
+<title>농생대 학생회 물품 대여 · 분실물</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 학생용 두 페이지(물품 대여·분실물)가 함께 쓰는 디자인. 관리자 앱과 같은 색·카드·탭 */
+/* 학생용 페이지: 물품 대여·분실물 두 탭. 관리자 앱과 같은 색·카드·탭 */
 :root{
   --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --bg:#f6f5f2;--surface:#fff;--border:#e6e4de;
@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 [hidden]{display:none!important}
 .ic{display:block;flex-shrink:0}
 
-/* 위쪽: 제목 + 새로고침, 두 페이지를 오가는 탭 */
+/* 위쪽: 제목 + 새로고침, 두 탭 */
 .top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
 .top-in,.wrap{width:100%;max-width:960px;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
 .top-row{display:flex;align-items:center;height:56px}
@@ -49,10 +49,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .re.busy .ic{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tabs{display:flex}
-.tabs a{position:relative;flex:1;text-align:center;padding:12px 16px 13px;font-size:14.5px;font-weight:600;color:var(--text-muted);text-decoration:none}
+.tabs a{position:relative;flex:1;text-align:center;padding:12px 16px 13px;font-size:14.5px;font-weight:600;color:var(--text-muted);text-decoration:none;transition:color .2s}
 .tabs a[aria-current]{color:var(--accent);font-weight:700}
-.tabs a[aria-current]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:currentColor}
-@media(min-width:769px){.tabs a{flex:none;min-width:120px}}
+.tabs{position:relative}
+.tabs::after{content:'';position:absolute;left:0;bottom:-1px;width:50%;height:2px;background:var(--accent);transform:translateX(calc(var(--i,0)*100%));transition:transform .3s cubic-bezier(.2,.78,.24,1)}
+@media(min-width:769px){.tabs a{flex:none;width:120px}.tabs::after{width:120px}}
 
 .wrap{flex:1;padding-top:18px;padding-bottom:36px}
 .sec{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
@@ -88,10 +89,31 @@ footer{text-align:center;padding:16px 16px calc(18px + env(safe-area-inset-botto
 .av b{font-size:23px;font-weight:700;letter-spacing:-.02em;margin-right:2px}
 .av.few{color:var(--few)}.av.none{color:var(--none);font-size:14px}
 .bar{height:5px;border-radius:3px;background:#ecebe6;margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transition:width .4s}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--accent);transform-origin:left}
 .bar i.few{background:var(--few)}
 .cols>*+*{margin-top:26px}
 @media(min-width:769px){.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}.cols>*+*{margin-top:0}}
+
+/* 분실물 */
+.chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--gr)*-1) 14px calc(var(--gl)*-1);padding:0 var(--gr) 0 var(--gl)}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:36px;padding:0 11px;border:none;border-radius:10px;background:none;color:var(--text-muted);font-size:13px;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .12s,background-color .16s,color .16s}
+.chip:active{transform:scale(.96)}
+.chip span{margin-left:4px;font-weight:500;opacity:.75}
+.chip[aria-pressed="true"]{background:var(--accent-pale);color:var(--accent);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;min-width:0}
+.th{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.th svg{width:42px;height:42px}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cb{padding:11px 13px 14px}
+.nm{font-size:15px;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.cb p{font-size:12.5px;color:var(--text-muted);margin-top:3px;overflow-wrap:anywhere}
+.cb p.ft{color:var(--text)}
+.cb p.dl{font-weight:600;color:var(--accent)}.cb p.dl.w{color:var(--few)}
+.empty{padding:44px 16px;text-align:center;color:var(--text-muted)}
+.sec-h.gap{margin-top:30px}
 
 /* 홈 화면에 추가 */
 #pwa-banner{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;max-width:440px;margin:0 auto;align-items:center;gap:12px;padding:10px 8px 10px 12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 8px 28px rgba(0,0,0,.14)}
@@ -106,10 +128,10 @@ footer{text-align:center;padding:16px 16px calc(18px + env(safe-area-inset-botto
 <header class="top"><div class="top-in">
   <div class="top-row"><h1>농생대 학생회</h1><span id="upd" role="status"></span>
     <button class="re" id="upd-btn" type="button" aria-label="새로고침"><svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
-  <nav class="tabs" aria-label="페이지"><a href="public.html" aria-current="page">물품 대여</a><a href="lost.html">분실물</a></nav>
+  <nav class="tabs" aria-label="페이지"><a href="#rent" data-t="rent" aria-current="page">물품 대여</a><a href="#lost" data-t="lost">분실물</a></nav>
 </div></header>
 
-<main class="wrap"><div class="cols">
+<main class="wrap"><div class="cols" id="p-rent">
   <section>
     <h2 class="sec-h">지금 빌릴 수 있는 물품 <small id="state-note"></small></h2>
     <div class="sec" id="cards"></div>
@@ -119,12 +141,39 @@ footer{text-align:center;padding:16px 16px calc(18px + env(safe-area-inset-botto
     <dl class="sec info" id="notice-body"></dl>
     <p class="fine">내 반납 기한이나 연체료는 대여 위치에서 직접 확인해 주세요. 개인정보 보호를 위해 이름·전화번호로 조회하는 기능은 운영하지 않아요.</p>
   </section>
+</div>
+<div id="p-lost" hidden>
+  <h2 class="sec-h">보관 중인 분실물 <b id="sec-count"></b></h2>
+  <div class="chips" id="chips" role="group" aria-label="분류"></div>
+  <div class="grid" id="list"></div>
+  <div class="sec empty" id="empty" hidden></div>
+
+  <h2 class="sec-h gap">찾으러 오세요</h2>
+  <dl class="sec info">
+    <div><dt>위치</dt><dd>200동 1037A호 (학생회실)</dd></div>
+    <div><dt>시간</dt><dd>평일 14:00 ~ 18:00</dd></div>
+  </dl>
 </div></main>
 
 <footer>농업생명과학대학 학생회</footer>
 
 <script>
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// ── 움직임 (투명도·위치만 바꿔 가볍게, '동작 줄이기' 설정이면 끔) ──
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const move = (el, frames, duration, delay=0) => { if(el?.animate && !calm.matches) el.animate(frames, {duration, delay, easing:'cubic-bezier(.2,.78,.24,1)', fill:'backwards'}); };
+const rise = box => [...box.children].slice(0,8).forEach((el,i) => move(el, [{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}], 280, i*30));
+// ── 탭: 새로고침 버튼과 '기준' 시각은 보고 있는 탭의 것을 보여준다 ──
+let curTab = 'rent';
+const tabInfo = {rent:{}, lost:{}};
+function setInfo(t, d){
+  Object.assign(tabInfo[t], d);
+  const {text='',bad=false,busy=false} = tabInfo[curTab], u = document.getElementById('upd');
+  if(u.textContent !== text) u.textContent = text;
+  u.className = bad ? 'bad' : '';
+  document.getElementById('upd-btn').classList.toggle('busy', busy);
+}
+const nowText = () => { const d = new Date(), p = n => String(n).padStart(2,'0'); return `${p(d.getHours())}:${p(d.getMinutes())} 기준`; };
 // ── Firebase (읽기 전용) ──────────────────────────────────────
 const FB = 'https://cals-rental-default-rtdb.firebaseio.com';
 
@@ -195,9 +244,11 @@ function stateOf(type, num){
 }
 
 // ── 렌더 ────────────────────────────────────────────────────
+let shownState = null;
 function render(){
   const types = Object.keys(ITEM_NUMBERS);
-  const wrap = document.getElementById('cards');
+  const wrap = document.getElementById('cards'), before = shownState;
+  shownState = {};
   wrap.innerHTML = types.map(t => {
     const nums    = ITEM_NUMBERS[t];
     const states  = nums.map(n => stateOf(t, n));
@@ -208,6 +259,7 @@ function render(){
     const pct   = effective > 0 ? Math.round(avail / effective * 100) : 0;
 
     const cls = avail === 0 ? 'none' : pct <= 30 ? 'few' : '';
+    shownState[t] = {avail, pct};
     return `<div class="row">
       <div class="row-h">
         <div class="ib ibs-${t}">${itemIcon(t,19)}</div>
@@ -220,6 +272,14 @@ function render(){
       <div class="bar"><i class="${cls}" style="width:${pct}%"></i></div>
     </div>`;
   }).join('');
+  // 처음에는 차례로 나타나고, 자동 갱신 때는 숫자가 바뀐 물품만 움직인다
+  if(!before) rise(wrap);
+  types.forEach((t,i) => {
+    const old = before?.[t], now = shownState[t], row = wrap.children[i];
+    if(old && old.avail === now.avail && old.pct === now.pct) return;
+    if(now.pct) move(row.querySelector('.bar i'), [{transform:`scaleX(${old ? old.pct/now.pct : 0})`},{transform:'none'}], 520, before ? 0 : 80+i*30);
+    if(old && old.avail !== now.avail) move(row.querySelector('.av'), [{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}], 320);
+  });
   // 관리자 페이지가 아직 공개 요약을 만들지 않았으면 안내 표시
   const note = document.getElementById('state-note');
   if (note) note.textContent = Object.keys(publicState).length ? '' : '일부 현황 지연';
@@ -244,8 +304,7 @@ let loading = false;
 async function loadData(){
   if(loading) return;
   loading = true;
-  const upd = document.getElementById('upd'), btn = document.getElementById('upd-btn');
-  btn.classList.add('busy');
+  setInfo('rent', {busy:true});
   try{
     const [iData, nData, pData] = await Promise.all([
       fbGet('/itemStatus'), fbGet('/itemNumbers'), fbGet('/publicState')
@@ -263,19 +322,170 @@ async function loadData(){
       });
     }
     render();
-    const now = new Date(), pad = n => String(n).padStart(2,'0');
-    upd.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())} 기준`;
-    upd.className = '';
+    setInfo('rent', {text:nowText(), bad:false});
   } catch(e){
     if(!noticeShown){renderNotice(null);noticeShown=true;}
-    upd.textContent = '불러오지 못했어요';
-    upd.className = 'bad';
+    setInfo('rent', {text:'불러오지 못했어요', bad:true});
   } finally{
     loading = false;
-    btn.classList.remove('busy');
+    setInfo('rent', {busy:false});
   }
 }
-document.getElementById('upd-btn').addEventListener('click', loadData);
+document.getElementById('upd-btn').addEventListener('click', () => curTab === 'lost' ? loadLost() : loadData());
+
+// ── 분실물 ──────────────────────────────────────────────────
+const loadLost = (() => {
+// 관리대장 시트의 '공개용 현황' 탭을 웹에 게시(CSV)한 주소.
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQY4YjigFonH4YU82pKOIERfz8JHPpAUTzfdnDqc8DTDNiFNLDqeWQYnNoiqs2wynlsj_F4ROQ-nh7z/pub?gid=1&single=true&output=csv";
+const KEEP_DAYS = null; // 보관 기간. null이면 무제한(D-day 표시 없음)
+
+const svg = (paths) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICONS = {
+  "전자기기": ["ibs-charger", '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'],
+  "지갑·카드": ["ibs-heatpack", '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'],
+  "신분증": ["ibs-heatpack", '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 17a3 3 0 0 1 6 0"/><path d="M15 10h3"/><path d="M15 14h3"/>'],
+  "가방": ["ibs-calculator", '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>'],
+  "의류": ["ibs-multitap", '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>'],
+  "필기구·문구": ["ibs-calculator", '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/>'],
+  "도서": ["ibs-multitap", '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>'],
+  "우산": ["ibs-umbrella", '<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>'],
+  "기타": ["ibs-calculator", '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>']
+};
+
+const state = { items: [], cat: "전체" };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell.replace(/\r$/, "")); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+const toItem = ([no, date, place, name, cat, feat, photo]) => ({ no, date, place, name, cat: ICONS[cat] ? cat : "기타", feat, photo: photo || "" });
+
+function photoSrc(link) {
+  const m = link.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);
+  if (m && link.includes("drive.google")) return "https://drive.google.com/thumbnail?id=" + (m[1] || m[2]) + "&sz=w800";
+  return /^https?:\/\//.test(link) ? link : "";
+}
+
+function deadline(it) {
+  if (!KEEP_DAYS) return null;
+  const d = new Date(it.date + "T00:00:00");
+  if (isNaN(d)) return null;
+  d.setDate(d.getDate() + KEEP_DAYS);
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  return { date: d, left: Math.round((d - now) / 86400000) };
+}
+
+function shortDate(s) { const n = String(s).match(/\d+/g); return n && n.length >= 3 ? `${+n[1]}.${+n[2]}` : s; }
+
+function cardHTML(it) {
+  const [cls, icon] = ICONS[it.cat];
+  const src = it.photo === "비공개" ? "" : photoSrc(it.photo);
+  const dl = deadline(it);
+  const left = dl && (dl.left > 0 ? `보관 D-${dl.left}` : dl.left === 0 ? "보관 마지막 날" : "보관 기한 지남");
+  return `<article class="card">
+    <div class="th ${cls}">${svg(icon)}${src ? `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy" onerror="this.remove()">` : ""}</div>
+    <div class="cb">
+      <div class="nm">${esc(it.name)}</div>
+      <p>${esc(shortDate(it.date))} · ${esc(it.place)}</p>
+      ${it.feat ? `<p class="ft">${esc(it.feat)}</p>` : ""}
+      ${left ? `<p class="dl${dl.left <= 3 ? " w" : ""}">${left}</p>` : ""}
+    </div>
+  </article>`;
+}
+
+function render() {
+  const cats = ["전체", ...Object.keys(ICONS).filter((c) => state.items.some((i) => i.cat === c))];
+  if (!cats.includes(state.cat)) state.cat = "전체";
+  $("chips").hidden = cats.length < 3;
+  $("chips").innerHTML = cats.map((c) => {
+    const n = c === "전체" ? state.items.length : state.items.filter((i) => i.cat === c).length;
+    return `<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${esc(c)}<span>${n}</span></button>`;
+  }).join("");
+  const list = state.items.filter((i) => state.cat === "전체" || i.cat === state.cat);
+  $("list").innerHTML = list.map(cardHTML).join("");
+  $("empty").hidden = list.length > 0;
+  $("empty").textContent = "지금 보관 중인 분실물이 없어요";
+  $("sec-count").textContent = state.items.length || "";
+}
+
+let loading = false, loaded = false;
+async function load() {
+  if (loading) return;
+  loading = true;
+  setInfo("lost", { busy: true });
+  try {
+    const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const rows = parseCSV(await res.text());
+    const h = rows.findIndex((r) => r[0] === "접수번호");
+    if (h < 0) throw new Error("no header");
+    state.items = rows.slice(h + 1).filter((r) => /^L-/.test(r[0] || "")).map(toItem);
+    const first = !loaded;
+    loaded = true;
+    render();
+    if (first) rise($("list"));
+    setInfo("lost", { text: nowText(), bad: false });
+  } catch (e) {
+    // 실패를 '분실물 없음'으로 보여주지 않는다. 이미 불러온 목록이 있으면 그대로 둔다
+    setInfo("lost", { text: "불러오지 못했어요", bad: true });
+    if (!loaded) { $("list").innerHTML = ""; $("empty").hidden = false; $("empty").textContent = "인터넷 연결을 확인하고 새로고침해 주세요"; }
+  } finally {
+    loading = false;
+    setInfo("lost", { busy: false });
+  }
+}
+
+$("list").innerHTML = '<div class="card"><div class="th sk" style="border-radius:0"></div><div class="cb"><span class="sk" style="height:16px;width:60%"></span><span class="sk" style="height:12px;width:80%;margin-top:8px"></span></div></div>'.repeat(4);
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (state.cat === b.dataset.cat) return;
+  state.cat = b.dataset.cat; render(); rise($("list"));
+});
+// 사진은 다 받은 뒤 부드럽게 나타난다 (한 번 본 사진은 바로)
+const seen = new Set();
+$("list").addEventListener("load", (e) => {
+  if (e.target.tagName !== "IMG" || seen.has(e.target.src)) return;
+  seen.add(e.target.src); move(e.target, [{ opacity: 0 }, { opacity: 1 }], 260);
+}, true);
+return load;
+})();
+
+// ── 탭 바꾸기 (#lost로 열면 분실물부터). 분실물은 처음 열 때 불러온다 ──
+let lostOpened = false;
+function showTab(t, animate=true){
+  const old = curTab; curTab = t;
+  document.querySelectorAll('.tabs a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  document.querySelector('.tabs').style.setProperty('--i', t === 'lost' ? 1 : 0);
+  ['rent','lost'].forEach(x => document.getElementById('p-'+x).hidden = x !== t);
+  setInfo(t, {});
+  if(t === 'lost' && !lostOpened){ lostOpened = true; loadLost(); }
+  if(old === t) return;
+  scrollTo(0,0);
+  if(animate) move(document.getElementById('p-'+t), [{opacity:.2,transform:`translateX(${t === 'lost' ? 24 : -24}px)`},{opacity:1,transform:'none'}], 260);
+}
+const hashTab = () => location.hash === '#lost' ? 'lost' : 'rent';
+document.querySelector('.tabs').addEventListener('click', e => {
+  const a = e.target.closest('a'); if(!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); history.replaceState(null, '', a.dataset.t === 'lost' ? '#lost' : location.pathname + location.search);
+  showTab(a.dataset.t);
+});
+addEventListener('hashchange', () => showTab(hashTab()));
+showTab(hashTab(), false);
 
 // 초기 로드 + 30초마다 자동 갱신
 loadData();
@@ -298,6 +508,7 @@ window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();_dp=e;
   if(!localStorage.getItem('pwa-dismissed-public')){
     const b=document.getElementById('pwa-banner');b.style.display='flex';
+    move(b,[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],320);
   }
 });
 document.getElementById('pwa-install-btn').addEventListener('click',async()=>{
