@@ -17,13 +17,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://cals-rental-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>농업생명과학대학 학생회 대여 관리</title>
 <!-- 저장된 로그인 정보가 있으면 처음부터 로그인 화면을 숨김 (자동 로그인 중 깜빡임 방지) -->
 <script>try{if(localStorage.getItem('cals_auth_rt')||sessionStorage.getItem('cals_auth_rt'))document.documentElement.classList.add('auth-pending');}catch(e){}</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- 통계에서만 쓰므로 첫 화면을 막지 않게 따로 불러옴 (다 받으면 chartReady) -->
+<script async id="chart-js" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" onerror="this.dataset.fail=1"></script>
 <style>
 :root{
   --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--border:#e2e0d8;
@@ -47,8 +47,6 @@
   --item-sel-calculator-bg:#fef3c7;--item-sel-multitap-bg:#ede9fe;--item-sel-heatpack-bg:#fce7f3;
   --btn-danger-bg:#fee2e2;--btn-danger-cl:#dc2626;--btn-danger-bd:#fecaca;
   --btn-green-bg:#dcfce7;--btn-green-cl:#16a34a;--btn-green-bd:#bbf7d0;
-  --btn-orange-bg:#ffedd5;--btn-orange-cl:#ea580c;--btn-orange-bd:#fed7aa;
-  --btn-purple-bg:#ede9fe;--btn-purple-cl:#7c3aed;--btn-purple-bd:#ddd6fe;
   --r-warn-bg:#fee2e2;--r-warn-bd:#fecaca;--r-warn-cl:#dc2626;
   --tr-hover:#fafaf7;
   /* 인벤토리 상태 배경 */
@@ -66,26 +64,20 @@
   --c-danger:#dc2626;--c-danger-bg:#fee2e2;
   --c-danger-bg2:#fecaca;
   /* 경고(노랑) 색 */
-  --c-warn-bg:#fefce8;--c-warn-bd:#fde68a;--c-warn-light:#fef3c7;
-  --c-warn-text:#92400e;--c-warn:#f59e0b;
+  --c-warn-bg:#fefce8;--c-warn-bd:#fde68a;
+  --c-warn-text:#92400e;
   /* 의약품 카드 */
   --med-low-bg:#fffbeb;--med-low-bd:#f59e0b;
   --med-empty-bg:#fef2f2;--med-empty-bd:#ef4444;
   /* 의약품 수량 색 */
-  --med-qty-low:#d97706;--med-qty-empty:#dc2626;
   /* 의약품 점 */
-  --med-dot-ok:#16a34a;--med-dot-low:#f59e0b;--med-dot-empty:#dc2626;
   /* 조정 버튼 마이너스 */
   --med-adj-minus-bg:#fef2f2;--med-adj-minus-cl:#dc2626;--med-adj-minus-bd:#fecaca;
   --med-adj-minus-hover:#fee2e2;
   /* 이력 변동 색 */
   --med-log-plus:#16a34a;--med-log-minus:#dc2626;
   /* SMS 배지 */
-  --sms-sent-bg:#dcfce7;--sms-sent-cl:#16a34a;
-  --sms-none-bg:#f3f4f6;--sms-none-cl:#9ca3af;
   /* 아바타 (블랙리스트) */
-  --bl-avatar-bg:#fee2e2;--bl-avatar-cl:#dc2626;
-  --bl-avatar-bg2:#e0e7ff;--bl-avatar-cl2:#4338ca;
   /* 드래그 모드 */
   --drag-mode-bg:#f0fdf4;--drag-banner-bg:#e8f0e0;--drag-banner-cl:#2d5016;
   /* 모바일 되돌리기 버튼 */
@@ -93,7 +85,6 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
-
 /* ══ 비밀번호 잠금 오버레이 ══ */
 html.auth-pending #pw-overlay{display:none}
 #pw-overlay{
@@ -135,7 +126,6 @@ html.auth-pending #pw-overlay{display:none}
 .layout{display:flex;min-height:100vh;}
 .sidebar{width:220px;background:var(--accent);color:white;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:200;border-right:1px solid rgba(0,0,0,.15);}
 .sidebar-logo{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,.12);}
-.sidebar-logo .tag{font-size:9px;font-family:var(--font);opacity:.55;margin-bottom:5px;}
 .sidebar-logo h1{font-size:16px;font-weight:700;line-height:1.3;}
 .nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
 .nav-lbl{font-size:9px;opacity:.4;padding:10px 10px 4px;font-family:var(--font);}
@@ -225,7 +215,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .r-warn{display:none;background:var(--r-warn-bg);border:1px solid var(--r-warn-bd);border-radius:7px;padding:9px 13px;font-size:12px;font-weight:600;color:var(--r-warn-cl);}
 .item-type-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;}
 .item-type-btn{padding:9px 4px;border-radius:8px;cursor:pointer;border:2px solid var(--border);background:var(--surface2);text-align:center;font-size:11px;font-weight:600;transition:background-color .12s,border-color .12s,color .12s;}
-.item-type-btn .ico{font-size:18px;margin-bottom:3px;}
 @media(hover:hover) and (pointer:fine){.item-type-btn:not([class*="sel-"]):hover{border-color:var(--accent);background:var(--surface)}}
 .item-type-btn.sel-umbrella{border-color:var(--c-umbrella);background:var(--item-sel-umbrella-bg);color:var(--c-umbrella);}
 .item-type-btn.sel-charger{border-color:var(--c-charger);background:var(--item-sel-charger-bg);color:var(--c-charger);}
@@ -271,10 +260,8 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .bl-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:0;}
 .bl-info{flex:1;min-width:0;}
 .bl-name{font-weight:700;font-size:14px;}.bl-meta{font-size:11px;color:var(--text-muted);margin-top:2px;}
-.bl-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
 .bl-actions{display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0;}
 /* 문자 발송 영역 */
-.sms-none{background:var(--sms-none-bg);color:var(--sms-none-cl);}
 .sms-log-wrap{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
 .sms-log-item{font-size:11px;color:var(--text-muted);display:flex;align-items:flex-start;gap:6px;padding:5px 8px;background:var(--surface2);border-radius:6px;}
 .sms-log-item .sli-time{font-family:var(--font);white-space:nowrap;flex-shrink:0;}
@@ -282,8 +269,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 /* 문자 발송 모달 */
 .sms-modal-info{background:var(--surface2);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:13px;}
 .empty-state{padding:46px 20px;text-align:center;color:var(--text-muted);}
-.empty-state .ico{font-size:38px;margin-bottom:11px;opacity:.4;}.empty-state p{font-size:13px;}
-
+.empty-state p{font-size:13px;}
 /* 페이지네이션 */
 .pg-num{padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);color:var(--text-muted);transition:background-color .12s,border-color .12s,color .12s;}
 @media(hover:hover) and (pointer:fine){.pg-num:hover{border-color:var(--accent);color:var(--accent);}}
@@ -301,8 +287,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .inv-manage-item.drop-before{border-left:3px solid var(--accent);box-shadow:-2px 0 0 0 var(--accent);}
 .inv-manage-item.drop-after{border-right:3px solid var(--accent);box-shadow:2px 0 0 0 var(--accent);}
 .drag-mode-banner{display:none;background:var(--drag-banner-bg);border:1px solid var(--accent);border-radius:7px;padding:8px 12px;font-size:12px;color:var(--drag-banner-cl);font-weight:600;margin-bottom:10px;text-align:center;}
-.inv-add-row{display:flex;gap:8px;align-items:center;padding:0 14px 14px;}
-.inv-add-row input{flex:1;}
 .toast-wrap{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:6px;}
 .toast{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:10px 15px;font-size:12px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.1);min-width:240px;animation:tIn .25s ease forwards;opacity:1;}
 @keyframes tIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -333,7 +317,7 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   .cond-grid{grid-template-columns:repeat(2,1fr);}
   .modal-body{padding:12px 14px;}.modal-footer{padding:10px 14px 14px;}
   thead th{padding:6px 8px;font-size:8px;}tbody td{padding:7px 8px;font-size:11px;}
-  .btn-sm{padding:4px 7px;font-size:10px;}.td-actions{flex-direction:row;gap:4px;flex-wrap:nowrap;}.m-card-actions{flex-direction:row!important;flex-wrap:nowrap!important;}
+  .btn-sm{padding:4px 7px;font-size:10px;}.td-actions{flex-direction:row;gap:4px;flex-wrap:nowrap;}
   .inv-grid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;padding:10px;}
   .inv-tabs{display:none!important;}
   .inv-mobile-select{display:block;padding:10px 10px 0;}
@@ -345,7 +329,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 }
 @media(min-width:769px){.inv-mobile-select{display:none;}}
 @media(max-width:400px){.item-type-grid{grid-template-columns:repeat(2,1fr);}}
-
 /* ══ 물품관리 모바일 탭 ══ */
 .seg.unpaid-mobile-tabs{display:none;}
 @media(max-width:768px){
@@ -356,32 +339,26 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 @media(min-width:769px){
   .unpaid-section{display:block!important;}
 }
-
 /* ══ STATS PAGE ══ */
 .sp-period{display:flex;gap:5px;}
 .sp-btn{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text-muted);transition:background-color .12s,border-color .12s,color .12s;font-family:var(--font);}
 .sp-btn.active{background:var(--accent);color:white;border-color:var(--accent);}
-
 /* 전체 stats 레이아웃: 3열 그리드 */
 .stats-layout{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:12px;}
-
 /* 카드 공통 */
 .sc{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;}
 .sc-title{font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:10px;font-family:var(--font);}
-
 /* 회전율 카드 행 — 3열 그리드 위에 full-width */
 .turnover-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;}
 .tv-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 10px;text-align:center;position:relative;overflow:hidden;}
 .tv-card::before{content:attr(data-ico);position:absolute;right:6px;top:4px;font-size:22px;opacity:.07;}
 .tv-name{font-size:9px;font-weight:700;color:var(--text-muted);margin-bottom:7px;}
-
 /* 도넛 패널 — col-span 1 */
 .donut-panel{display:flex;flex-direction:column;gap:7px;}
 .donut-name{font-size:10px;font-weight:700;margin-bottom:2px;}
 .donut-meta{font-size:9px;color:var(--text-muted);display:flex;gap:5px;flex-wrap:wrap;}
 .dm-chip{display:inline-flex;align-items:center;gap:3px;}
 .dm-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
-
 /* 학부 바 */
 .dept-rows{display:flex;flex-direction:column;gap:6px;}
 .dept-row{display:flex;align-items:center;gap:8px;}
@@ -389,14 +366,11 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 .dept-track{flex:1;height:8px;background:var(--surface2);border-radius:20px;overflow:hidden;}
 .dept-fill{height:100%;border-radius:20px;background:var(--accent);transition:width .7s cubic-bezier(.34,1.56,.64,1);}
 .dept-val{font-family:var(--font);font-size:10px;font-weight:700;color:var(--accent);min-width:18px;text-align:right;}
-
 /* 차트 캔버스 높이 */
 .ch140{height:140px;position:relative;}
-
 /* 라인 차트 — col-span 3 */
 .sc-full{grid-column:1/-1;}
 .ch120{height:120px;position:relative;}
-
 @media(max-width:1100px){
   .stats-layout{grid-template-columns:1fr 1fr;}
   .sc-full{grid-column:1/-1;}
@@ -406,59 +380,41 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   .stats-layout{grid-template-columns:1fr;}
   .dept-lbl{width:100px;}
 }
-
 /* ══ 의약품 관리 ══ */
 .med-banner{background:var(--c-warn-bg);border:1px solid var(--c-warn-bd);border-radius:9px;padding:11px 16px;display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:13px;flex-wrap:wrap;}
-
 .med-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;padding:10px;}
 .med-card{background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:9px 11px;cursor:pointer;transition:background-color .12s,border-color .12s,color .12s;position:relative;}
 @media(hover:hover) and (pointer:fine){.med-card:hover{border-color:var(--accent);}}
 .med-card.low{border-color:var(--med-low-bd);background:var(--med-low-bg);}
 .med-card.empty{border-color:var(--med-empty-bd);background:var(--med-empty-bg);}
-.med-qty{font-size:20px;font-weight:900;letter-spacing:-.04em;font-family:var(--font);}
-.med-qty.low{color:var(--med-qty-low);}
-.med-qty.empty{color:var(--med-qty-empty);}
-.med-unit{font-size:10px;color:var(--text-muted);margin-top:1px;}
-
 /* 의약품 조정 모달 */
 .med-adj-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0;}
 .med-adj-btn{min-width:48px;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface2);color:var(--text);transition:background-color .12s,border-color .12s,color .12s;font-family:var(--font);}
 @media(hover:hover) and (pointer:fine){.med-adj-btn:hover{border-color:var(--accent);background:var(--accent-pale);color:var(--accent);}}
 .med-adj-btn.minus{border-color:var(--med-adj-minus-bd);color:var(--med-adj-minus-cl);background:var(--med-adj-minus-bg);}
 @media(hover:hover) and (pointer:fine){.med-adj-btn.minus:hover{background:var(--med-adj-minus-hover);}}
-
 /* 이력 테이블 */
 .med-log-change{font-family:var(--font);font-size:12px;font-weight:700;}
 .med-log-change.plus{color:var(--med-log-plus);}
 .med-log-change.minus{color:var(--med-log-minus);}
-
 @media(max-width:768px){
   .med-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;padding:8px;}
   .med-card{padding:8px 9px;}
-  .med-qty{font-size:18px;}
   #med-bottom-grid{grid-template-columns:1fr!important;}
 }
 @media(max-width:400px){
   .med-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));}
 }
-
 /* ══ 모바일 카드형 테이블 ══ */
 @media(max-width:768px){
   .mobile-card-list{display:flex;flex-direction:column;gap:8px;padding:10px;}
   .m-card{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:11px 13px;font-size:12px;}
-  .m-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
-  .m-card-name{font-weight:700;font-size:14px;}
-  .m-card-row{display:flex;align-items:center;gap:6px;margin-bottom:3px;color:var(--text-muted);font-size:11px;}
-  .m-card-row b{color:var(--text);font-weight:600;}
-  .m-card-actions{display:flex;gap:5px;margin-top:8px;flex-wrap:nowrap;overflow-x:auto;}
   .tbl-wrap table{display:none;}
   .tbl-wrap .mobile-card-list{display:flex;}
 }
 @media(min-width:769px){
   .mobile-card-list{display:none!important;}
 }
-
-
 /* ══ 모바일 되돌리기/앞으로 버튼 ══ */
 .mobile-undo-btns{display:none;}
 @media(max-width:768px){
@@ -489,7 +445,6 @@ tbody td{padding:10px 13px;vertical-align:middle;}
   border-top-color:#fff;border-radius:50%;animation:savspin .7s linear infinite;flex-shrink:0;
 }
 @keyframes savspin{to{transform:rotate(360deg)}}
-
 /* ═════════ 디자인 B (2026-10) — 이모지 대신 선 아이콘, 색은 상태에만, Pretendard ═════════ */
 :root{--font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --text:#1b1d1a;--text-muted:#6b6f68;--border:#e6e4de;--bg:#f6f5f2;--side-bg:#fbfaf7;--side-hover:#f0efe9}
@@ -531,10 +486,6 @@ button,input,select,textarea{font-family:var(--font)}
 .is-of{font-size:12px;color:var(--text-muted)}
 .is-bar{height:4px;border-radius:2px;background:#ecebe6;margin-top:9px;overflow:hidden}
 .is-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
-.is-alert{border-right:none;background:#fff6f5}
-.is-alert .is-nm,.is-alert .is-lnk{color:#b42318}
-.is-alert .is-big{color:#c42020}
-.is-lnk{font-size:12px;margin-top:8px;font-weight:600}
 /* 대시보드 오늘 요약 띠 */
 .today-b{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 16px;margin-bottom:10px;font-size:13px;color:var(--text-muted)}
 .today-b .tb-h{font-weight:700;font-size:12px;background:var(--accent-pale);color:var(--accent);padding:3px 8px;border-radius:5px}
@@ -546,7 +497,6 @@ button,input,select,textarea{font-family:var(--font)}
 .pt-nu.on{background:#f3b9b3}
 .today-b #today-nu{margin-left:auto}
 .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.is-alert.ok{background:var(--surface)}.is-alert.ok .is-big{color:var(--text)}.is-alert.ok .is-nm,.is-alert.ok .is-lnk{color:var(--text-muted)}
 /* 표 */
 table{font-size:13px}
 thead th{font-size:12px;font-weight:600;color:var(--text-muted);background:#fafaf8;padding:10px 12px}
@@ -570,7 +520,6 @@ td.td-sub{white-space:nowrap!important;max-width:none!important;font-size:13px!i
 .ibs-calculator{background:#eef1f5;color:#475569}.ibs-multitap{background:#eef5e4;color:#4d7c0f}
 .ibs-heatpack{background:#fdeee6;color:#c2410c}
 tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
-@media(max-width:768px){.m-card-row .ib-sq,.m-card-top .ib-sq{width:22px;height:22px;border-radius:6px}.m-card-row .ib-sq svg,.m-card-top .ib-sq svg{width:13px;height:13px}}
 .sbadge{font-size:13px;font-weight:600;padding:0!important;border-radius:0;background:none!important;gap:7px!important}
 .sbadge::before{width:6px!important;height:6px!important}
 .sbadge.sb-renting{color:var(--text)}
@@ -582,7 +531,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
 /* 폼 라벨·소제목 */
 .fg label{font-size:12px;font-weight:600}
 .sc-title{font-size:13px;font-weight:600;color:var(--text)}
-.mini-ic{display:inline-flex;vertical-align:-1px}
 /* 물품 고르는 버튼 (이모지 뺀 뒤 높이) */
 .item-type-btn{padding:12px 4px;font-weight:600}
 .cond-opt,.s5-opt{display:flex;align-items:center;justify-content:center;min-height:46px}
@@ -618,9 +566,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
   .mnav-item .mico{display:flex;justify-content:center;align-items:center;height:22px;font-size:inherit}
   .mob-util-btn{display:flex;align-items:center;justify-content:center}
   .mob-undo-btn{width:34px;height:34px;padding:0;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.08)}
-  .m-card-row{gap:6px}
-  .m-k{font-size:11px;color:var(--text-muted);min-width:26px}
-  .m-sub{font-weight:400;color:var(--text-muted)}
   .more-sheet-bg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:400;opacity:0;pointer-events:none;transition:opacity .2s}
   .more-sheet-bg.open{opacity:1;pointer-events:auto}
   .more-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:16px 16px 0 0;padding:10px 10px calc(14px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease}
@@ -630,9 +575,7 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
   .ms-item:active,.ms-item.active{background:var(--accent-pale);color:var(--accent)}
   .ms-badge{margin-left:auto;background:#fde2e2;color:#c42020;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px}
 }
-
 .main{min-width:0;overflow-x:clip}
-
 /* 대여제한: 2열 카드, 색은 상태 표시와 문자 발송 버튼에만 */
 .bl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;margin-top:12px;align-items:start}
 #bl-grid>.empty-state{grid-column:1/-1}
@@ -642,9 +585,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
 .bl-rows{margin-top:16px;display:flex;flex-direction:column;gap:8px}
 .bl-row{display:flex;gap:14px;align-items:baseline}
 .bl-k{width:26px;flex-shrink:0;font-size:12px;color:var(--text-muted)}
-.bl-tags{display:flex;flex-direction:column;gap:6px;margin:0}
-.bl-tags .sbadge{font-size:12px;font-weight:500}
-.bl-sms-line{font-size:12px;color:var(--text-muted);line-height:1.5}.bl-sms-line b{color:var(--text);font-weight:500}
 .bl-sms-none{color:var(--text-muted)}
 .bl-link{background:none;border:none;padding:0;font:inherit;color:var(--text-muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 @media(hover:hover) and (pointer:fine){.bl-link:hover{color:var(--text)}}
@@ -652,7 +592,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
 .bl-foot{display:flex;align-items:center;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
 .bl-foot .bl-actions{flex:1;display:flex;flex-wrap:wrap;gap:6px;margin:0}
 @media(max-width:768px){.bl-grid{grid-template-columns:minmax(0,1fr)}.bl-card{padding:16px 18px}.bl-foot{flex-wrap:wrap}.bl-foot>.btn-primary{margin-left:auto}}
-
 /* 통계: 물품 카드 아이콘, 물품 상태 가로 막대, 일별 추이 물품 선택 */
 .tv-card{padding:14px 14px 12px}
 .tv-name .item-badge{font-size:12.5px;gap:8px}.tv-name .ib-sq{width:22px;height:22px;border-radius:6px}.tv-name .ib-sq svg{width:13px;height:13px}
@@ -668,7 +607,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
 .donut-panel{gap:14px}
 .daily-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .dc-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
-
 /* 상태 변경 창: 의미별 묶음 + 점 */
 #status-modal-sub{display:none}
 #status-info-box{background:none!important;padding:0!important;margin-bottom:18px!important;font-size:14px!important}
@@ -686,7 +624,6 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
 @media(hover:hover) and (pointer:fine){#s5-opts .s5-opt:not([class*="sel-"]):hover{border-color:var(--accent)}}
 .s5-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
 @media(max-width:768px){#s5-opts .s5-opt{padding:10px 4px;font-size:12.5px;gap:5px}}
-
 /* 페이지 제목 아래 설명 숨김 */
 .page-sub{display:none}
 /* 물품 상태 창: 4칸 버튼 + 점 */
@@ -705,7 +642,6 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
 #tbl-recent td :not(.btn):not(svg):not(path),#tbl-rentals td :not(.btn):not(svg):not(path),#tbl-unpaid td :not(.btn):not(svg):not(path),#tbl-item-cond td :not(.btn):not(svg):not(path){font-size:12px!important}
 /* 통계 학부별 막대: 모던 에메랄드 */
 .dept-fill{background:#4aa982}.dept-val{color:var(--text)}
-
 /* 해제 이력 카드 */
 .blh-list{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
 .blh-what{display:flex;align-items:center;gap:6px;font-size:12px}.blh-what b{font-weight:600}
@@ -750,7 +686,6 @@ thead th:last-child,tbody td:last-child{padding-right:20px}
 .mb-btn{border:1px solid var(--border);background:var(--surface);border-radius:7px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--text)}
 .mb-btn.on{background:var(--text);color:#fff;border-color:var(--text)}
 @media(max-width:768px){.med-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px}.med-card{padding:9px 11px}.mb-names{display:none}}
-
 /* ═════════ 디자인 C (2026-12) — 야구 앱(INNING)의 카드·탭·떠 있는 메뉴, 색은 기존 초록 테마 그대로 ═════════ */
 .page-title{font-size:23px;letter-spacing:-.04em}
 .page-header{margin-bottom:16px;align-items:center}
@@ -859,7 +794,6 @@ thead th{background:#f7f6f2}
 .toast{border-radius:13px;border-left-width:1px!important;border-left-color:var(--border)!important;font-size:13px}
 .pw-box{border-radius:22px}.pw-input{border-radius:12px}.pw-btn{border-radius:13px;padding:13px}
 .mob-title,.mnav-bg{display:none}
-
 @media(max-width:768px){
   .main{padding:62px 14px calc(104px + env(safe-area-inset-bottom))}
   /* 위쪽 막대: 제목 + 되돌리기·새로고침 */
@@ -940,7 +874,6 @@ thead th{background:#f7f6f2}
 }
 @media(min-width:769px){.ms-sep{display:none}}
 @keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
-
 /* ══ 선택 칸 ══ 값은 원래 select가 갖고, 누르면 기기 기본 목록 대신 앱의 선택창(#modal-pick)이 열림 */
 .sel{position:relative;display:inline-flex;min-width:0}
 .sel>select{pointer-events:none;flex:1;width:100%;min-width:0}
@@ -997,7 +930,6 @@ thead th{background:#f7f6f2}
 /* 세로가 짧은 화면(작은 휴대폰): 스크롤 없이 확인 버튼까지 보이게 */
 @media(max-height:680px){#modal-date .modal{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px)}.dt{padding-bottom:10px}.dt-stage{height:216px}.dt-grid{row-gap:0}.dt-grid button{width:32px;height:32px;font-size:14px}.dt-top button{height:34px}.dt-wheel{margin-top:4px}.dt-foot{margin-top:8px}}
 @keyframes pickIn{from{opacity:0;transform:translateY(-10px) scale(.97)}}
-
 /* ══ 터치 효과·햅틱 ══ */
 button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .btn,.st-chip,.seg-b,.dot-b,.sp-btn,.fab,.inv-item,.is-item,.med-card,.med-adj-btn,.s5-opt,.cond-opt,.item-type-btn,.mob-util-btn,.mob-undo-btn,.ms-item,.nav-item,.sidebar-util-btn{transition:transform .12s ease,background-color .14s,color .14s,border-color .14s,opacity .14s}
@@ -2385,8 +2317,9 @@ async function init(){
   document.getElementById('tbl-recent').innerHTML=
     `<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--text-muted);font-size:13px">불러오는 중...</td></tr>`;
   try{
-    const [rData,iData,nData,sData]=await Promise.all([fbGet('/rentals'),fbGet('/itemStatus'),fbGet('/itemNumbers'),fbGet('/smsLog')]);
-    rentals=rData?Object.values(rData).sort((a,b)=>new Date(b.date)-new Date(a.date)):[];
+    // 의약품까지 한꺼번에 받음 (autoUnpaidUmbrella의 saveSnapshot이 medItems를 참조하므로 그 전에 끝나야 함)
+    const [rData,iData,nData,sData]=await Promise.all([fbGet('/rentals'),fbGet('/itemStatus'),fbGet('/itemNumbers'),fbGet('/smsLog'),initMedicine()]);
+    rentals=rData?newestFirst(Object.values(rData)):[];
     itemStatus=iData||{};
     smsLog=sData||{};
     // Firebase에 저장된 물품 목록 있으면 덮어쓰기
@@ -2396,9 +2329,7 @@ async function init(){
       });
     }
     const sel=document.getElementById('f-dept');
-    DEPTS.forEach(d=>sel.innerHTML+=`<option value="${d}">${d}</option>`);
-    // 의약품 먼저 초기화 (autoUnpaidUmbrella의 saveSnapshot이 medItems를 참조하므로)
-    await initMedicine();
+    sel.insertAdjacentHTML('beforeend',DEPTS.map(d=>`<option value="${d}">${d}</option>`).join(''));
     // 우산 7일 자동 미납 처리
     await autoUnpaidUmbrella();
     renderAll();setInterval(tick,1000);tick();
@@ -2456,13 +2387,20 @@ async function autoUnpaidUmbrella(){
     }
   }finally{_autoBusy=false;}
 }
-function renderAll(){updateStats();renderRecent();renderRentals();renderInventory();renderUnpaid();renderBlacklist();schedulePublishPublicState();}
+// 보이는 화면만 그림 — 나머지는 showPage가 그 화면을 열 때 그림
+function renderPage(pg=_activePage()){
+  if(pg==='rentals')renderRentals();
+  if(pg==='inventory')renderInventory();
+  if(pg==='unpaid')renderUnpaid();
+  if(pg==='blacklist')renderBlacklist();
+}
+function renderAll(){updateStats();renderRecent();renderPage();schedulePublishPublicState();}
 function _activePage(){const p=document.querySelector('.page.active');return p?p.id.replace('page-',''):''}
 function renderAfterRental(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();schedulePublishPublicState();}
 function renderAfterStatus(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();if(pg==='unpaid')renderUnpaid();if(pg==='blacklist')renderBlacklist();schedulePublishPublicState();}
-function renderAfterInvCond(){updateStats();renderInventory();const pg=_activePage();if(pg==='unpaid')renderUnpaid();if(pg==='rentals')renderRentals();schedulePublishPublicState();}
+function renderAfterInvCond(){updateStats();const pg=_activePage();if(pg==='inventory')renderInventory();if(pg==='unpaid')renderUnpaid();if(pg==='rentals')renderRentals();schedulePublishPublicState();}
 function renderAfterEdit(){updateStats();renderRecent();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='inventory')renderInventory();schedulePublishPublicState();}
-function renderAfterPay(){updateStats();renderRecent();renderBlacklist();const pg=_activePage();if(pg==='rentals')renderRentals();if(pg==='unpaid')renderUnpaid();schedulePublishPublicState();}
+function renderAfterPay(){updateStats();renderRecent();const pg=_activePage();if(pg==='blacklist')renderBlacklist();if(pg==='rentals')renderRentals();if(pg==='unpaid')renderUnpaid();schedulePublishPublicState();}
 
 // ── 학생 페이지용 공개 상태 요약 (/publicState) ──
 // 학생 페이지(public.html)가 개인 대여 명단(/rentals)을 받지 않고도 물품별 가용 수량을
@@ -2507,12 +2445,12 @@ async function _loadLatest(){
     fbGet('/rentals'),fbGet('/itemStatus'),fbGet('/itemNumbers'),
     fbGet('/smsLog'),fbGet('/medicine'),fbGet('/medLog')
   ]);
-  rentals=rData?Object.values(rData).sort((a,b)=>new Date(b.date)-new Date(a.date)):[];
+  rentals=rData?newestFirst(Object.values(rData)):[];
   itemStatus=iData||{};
   smsLog=sData||{};
   if(nData){Object.keys(ITEM_NUMBERS).forEach(t=>{if(nData[t])ITEM_NUMBERS[t]=nData[t];});}
   medItems=mData?Object.values(mData):[];sortMedItems();
-  medLog=lData?Object.values(lData).sort((a,b)=>new Date(b.at)-new Date(a.at)):[];
+  medLog=lData?newestFirst(Object.values(lData),'at'):[];
   // 새로고침 후 undoStack 초기화 — 구버전 스냅샷이 최신 데이터에 덮어쓰이는 것 방지
   undoStack=[];redoStack=[];updateHistoryBtns();
   renderAll();
@@ -2556,7 +2494,12 @@ setInterval(()=>{
 // ══ 물품 실질 상태 계산 ══
 // 우선순위: itemStatus(고장/분실) > 대여기록 상태 > available
 // 한 번의 화면 갱신 동안만 사용하는 최신 대여 색인 (동일 시각은 기존 배열 순서 유지).
-function rentalItemKey(type,num){return JSON.stringify([type,String(num)]);}
+function rentalItemKey(type,num){return type+'\n'+num;}
+// 최신순 정렬 — 날짜는 기록마다 한 번만 계산
+function newestFirst(list,k='date'){
+  const t=new Map(list.map(r=>[r,new Date(r[k]).getTime()]));
+  return list.sort((a,b)=>t.get(b)-t.get(a));
+}
 function buildLatestRentalIndex(records=rentals){
   const latest=new Map();
   const times=new Map();
@@ -2815,18 +2758,29 @@ function setMobileCards(tbodyId,html,emptyMsg){
   if(!ml){ml=document.createElement('div');ml.className='mobile-card-list';wrap.appendChild(ml);}
   ml.innerHTML=html||`<div style="padding:20px;text-align:center;color:var(--text-muted)">${emptyMsg}</div>`;
 }
+// 휴대폰에서는 카드만, PC에서는 표만 만듦 (화면 폭이 바뀌면 다시 그림)
+const _mob=matchMedia('(max-width:768px)');
+function fillTable(id,list,row,card,cols,msg){
+  document.getElementById(id).innerHTML=_mob.matches?'':list.length?list.map(row).join(''):emptyRow(cols,msg);
+  setMobileCards(id,_mob.matches?list.map(card).join(''):'',msg);
+}
+_mob.addEventListener('change',()=>{
+  if(rentals.length){renderRecent();renderPage();}
+  if(medLog.length)renderMedLog();
+});
 function emptyRow(n,msg='내역이 없습니다'){return `<tr><td colspan="${n}"><div class="empty-state"><p>${msg}</p></div></td></tr>`;}
 
 // ══ RENDER TABLES ══
 // 대시보드: 전체 상태, 대여일 최신순 (전체 기록은 대여현황에서)
 const RECENT_MAX=30;
+let _recentOld=false; // 다른 화면에 있는 동안 기록이 바뀜 → 대시보드를 열 때 다시 그림
 function renderRecent(){
-  const all=rentals.filter(r=>r.date).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(_activePage()!=='dashboard'){_recentOld=true;return;}
+  _recentOld=false;
+  const all=newestFirst(rentals.filter(r=>r.date));
   const list=all.slice(0,RECENT_MAX);
   const cols=['name','phone','dept','item','num','date','due','status','actions'];
-  document.getElementById('tbl-recent').innerHTML=
-    list.length?list.map(r=>makeRow(r,cols)).join(''):emptyRow(9,'대여 기록이 없어요');
-  setMobileCards('tbl-recent',list.map(r=>makeMobileCard(r,cols)).join(''),'대여 기록이 없어요');
+  fillTable('tbl-recent',list,r=>makeRow(r,cols),r=>makeMobileCard(r,cols),9,'대여 기록이 없어요');
   const c=document.getElementById('recent-count');
   if(c)c.textContent=all.length>RECENT_MAX?`(최근 ${RECENT_MAX}건)`:'';
 }
@@ -2885,7 +2839,7 @@ function renderRentals(resetPage=false){
   const q=(document.getElementById('s-search').value||'').toLowerCase();
   const fi=document.getElementById('s-item').value,fs=document.getElementById('s-status').value;
   const fd=document.getElementById('s-day').value;
-  let list=[...rentals].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  let list=newestFirst([...rentals]);
   const qd=q.replace(/\D/g,''); // 숫자만 (하이픈 없이 입력해도 검색)
   if(q)list=list.filter(r=>(r.name||'').toLowerCase().includes(q)||(r.phone||'').includes(q)||(qd&&(r.phone||'').replace(/\D/g,'').includes(qd)));
   if(_invNumFilter)list=list.filter(r=>String(r.itemNum)===_invNumFilter);
@@ -2900,9 +2854,7 @@ function renderRentals(resetPage=false){
   const paged=list.slice(start,start+PAGE_SIZE);
 
   const rcols=['idx','name','phone','dept','item','num','date','returnDate','status','actions'];
-  document.getElementById('tbl-rentals').innerHTML=
-    paged.length?paged.map((r,i)=>makeRowIdx(r,start+i,rcols)).join(''):emptyRow(10,'해당 조건의 대여 내역이 없습니다');
-  setMobileCards('tbl-rentals',paged.map(r=>makeMobileCard(r,rcols)).join(''),'해당 조건의 대여 내역이 없습니다');
+  fillTable('tbl-rentals',paged,(r,i)=>makeRowIdx(r,start+i,rcols),r=>makeMobileCard(r,rcols),10,'해당 조건의 대여 내역이 없습니다');
 
   // 페이지네이션 UI
   const pg=document.getElementById('rentals-pagination');
@@ -2944,9 +2896,7 @@ function renderUnpaid(){
   // 섹션 1: 대여 기록 기반 (사람 정보 있음)
   const list=rentals.filter(r=>['unpaid','broken','lost'].includes(r.status)).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const ucols=['name','phone','dept','item','num','date','days','status','actions'];
-  document.getElementById('tbl-unpaid').innerHTML=
-    list.length?list.map(r=>makeRow(r,ucols)).join(''):emptyRow(9,'대여 이상 내역 없음');
-  setMobileCards('tbl-unpaid',list.map(r=>makeMobileCard(r,ucols)).join(''),'대여 이상 내역 없음');
+  fillTable('tbl-unpaid',list,r=>makeRow(r,ucols),r=>makeMobileCard(r,ucols),9,'대여 이상 내역 없음');
 
   // 섹션 2: 물품현황에서 직접 처리한 고장/분실 (대여 기록과 무관한 것만)
   // itemStatus 중 현재 대여 기록으로 이미 표시된 물품은 제외
@@ -4592,6 +4542,7 @@ function showPage(id){
   // 하단 메뉴에 없는 페이지(대여제한·통계·의약품)는 '더보기'에 표시
   document.querySelector('.fab').setAttribute('aria-label',id==='lost'?'분실물 등록':'대여 등록');
   if(['blacklist','stats','medicine','lost'].includes(id))document.getElementById('mnav-more')?.classList.add('active');
+  if(id==='dashboard'&&_recentOld)renderRecent();
   if(id==='rentals')renderRentals();
   if(id==='inventory')renderInventory();
   if(id==='unpaid'){renderUnpaid();switchUnpaidTab(1);}
@@ -4691,7 +4642,15 @@ document.querySelectorAll('.item-type-btn').forEach(b=>{const t=b.dataset.t;if(I
   document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)closeModal(id);});
 });
 // ══ STATS ══
-if(window.Chart){Chart.defaults.font.family="'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";}
+function chartReady(){
+  Chart.defaults.font.family="'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+  if(!rentals.length&&!medLog.length)return;
+  const pg=_activePage();
+  if(pg==='stats')renderStats();
+  if(pg==='medicine')renderMedStats();
+}
+// 이 줄 아래의 값(medLog 등)까지 준비된 뒤에 실행
+if(window.Chart)setTimeout(chartReady);else document.getElementById('chart-js').addEventListener('load',chartReady);
 function cssVar(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
 // 통계 화면 전용 색 (채도를 낮춘 차분한 모던 톤)
 const STAT_ITEM_CLR={umbrella:'#2e9a6e',charger:'#c7841a',calculator:'#5458c8',multitap:'#c64d7d',heatpack:'#2a8fb5'};
@@ -4916,7 +4875,8 @@ function renderDailyDetailChart(){
 
 // ── 전체 렌더 진입점 ──────────────────────────────────────────
 function renderStats(){
-  if(typeof Chart!=='function'){toast('통계 차트를 불러오지 못했습니다. 연결을 확인해주세요','err');return;}
+  if(typeof Chart!=='function'){if(!document.getElementById('chart-js').dataset.fail)return; // 받는 중이면 다 받은 뒤 chartReady가 그림
+    toast('통계 차트를 불러오지 못했습니다. 연결을 확인해주세요','err');return;}
   _destroyAll();
   const list=_filtered();
   renderTurnover(list);
@@ -5168,7 +5128,7 @@ async function initMedicine(){
     try{await fbCommit([opPut('/medicine',obj),opPut('/medicineSeeded',true)]);}
     catch(e){toast('기본 의약품 목록을 저장하지 못했습니다 — 새로고침 후 다시 확인해주세요','err');}
   }
-  medLog=lData?Object.values(lData).sort((a,b)=>new Date(b.at)-new Date(a.at)):[];
+  medLog=lData?newestFirst(Object.values(lData),'at'):[];
   buildMedFilters();
   renderMedicine();
   renderMedLog();
@@ -5248,8 +5208,7 @@ function renderMedLog(){
     setMobileCards('tbl-med-log','','이력 없음');
     return;
   }
-  // 휴대폰: 표 대신 카드 (표는 휴대폰에서 숨겨지므로 카드가 없으면 이력이 비어 보였음)
-  setMobileCards('tbl-med-log',list.slice(0,100).map(l=>{
+  fillTable('tbl-med-log',list.slice(0,100),medLogRow,l=>{
     const sign=l.delta>=0?'+':'';const cls=l.delta>=0?'plus':'minus';const realIdx=medLog.indexOf(l);
     return `<div class="m-card">
       <div class="rc-h">
@@ -5259,8 +5218,9 @@ function renderMedLog(){
         <div class="rc-r med-log-change ${cls}" style="font-size:17px">${sign}${l.delta}</div>
       </div>
       <div class="rc-f"><b>${fmtDate(l.at)}</b><button class="btn btn-danger btn-sm" onclick="deleteMedLog(${realIdx})">삭제</button></div>
-    </div>`;}).join(''),'이력 없음');
-  tb.innerHTML=list.slice(0,100).map((l,i)=>{
+    </div>`;},6,'이력 없음');
+}
+function medLogRow(l){
     const sign=l.delta>=0?'+':'';
     const cls=l.delta>=0?'plus':'minus';
     const realIdx=medLog.indexOf(l);
@@ -5280,7 +5240,6 @@ function renderMedLog(){
       <td class="td-mono" style="font-weight:700">${l.after}</td>
       <td><button class="btn btn-danger btn-sm" style="padding:2px 6px;font-size:10px" onclick="event.stopPropagation();deleteMedLog(${realIdx})">✕</button></td>
     </tr>${memoRow}`;
-  }).join('');
 }
 
 function toggleMedMemo(idx){
