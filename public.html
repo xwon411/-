@@ -52,7 +52,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .tabs a{position:relative;flex:1;text-align:center;padding:12px 16px 13px;font-size:14.5px;font-weight:600;color:var(--text-muted);text-decoration:none;transition:color .2s}
 .tabs a[aria-current]{color:var(--accent);font-weight:700}
 .tabs{position:relative}
-.tabs::after{content:'';position:absolute;left:0;bottom:-1px;width:50%;height:2px;background:var(--accent);transform:translateX(calc(var(--i,0)*100%));transition:transform .3s cubic-bezier(.2,.78,.24,1)}
+.tabs::after{content:'';position:absolute;left:0;bottom:-1px;width:50%;height:2px;background:var(--accent);transform:translateX(calc(var(--i,0)*100%));transition:transform .38s cubic-bezier(.2,.78,.24,1)}
 @media(min-width:769px){.tabs a{flex:none;width:120px}.tabs::after{width:120px}}
 
 .wrap{flex:1;padding-top:18px;padding-bottom:36px}
@@ -73,6 +73,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 footer{text-align:center;padding:16px 16px calc(18px + env(safe-area-inset-bottom));font-size:12px;color:var(--text-muted)}
 
 .ibs-umbrella{background:#e6f4f1;color:#0f766e}.ibs-charger{background:#fbf3e0;color:#a16207}.ibs-calculator{background:#eef1f5;color:#475569}.ibs-multitap{background:#eef5e4;color:#4d7c0f}.ibs-heatpack{background:#fdeee6;color:#c2410c}
+main{overflow-x:clip} /* 탭이 옆에서 들어올 때 화면이 밀리지 않게 */
 .sk{display:block;border-radius:7px;background:#ecebe6;animation:sk 1.2s ease-in-out infinite alternate}
 @keyframes sk{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -162,7 +163,15 @@ function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').
 // ── 움직임 (투명도·위치만 바꿔 가볍게, '동작 줄이기' 설정이면 끔) ──
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const move = (el, frames, duration, delay=0) => { if(el?.animate && !calm.matches) el.animate(frames, {duration, delay, easing:'cubic-bezier(.2,.78,.24,1)', fill:'backwards'}); };
-const rise = box => [...box.children].slice(0,8).forEach((el,i) => move(el, [{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}], 280, i*30));
+const rise = (box, wait=0) => [...box.children].slice(0,10).forEach((el,i) => move(el, [{opacity:0,transform:'translateY(28px)'},{opacity:1,transform:'none'}], 420, wait+i*60));
+// 숫자가 from에서 지금 값까지 올라가거나 내려간다
+function countTo(el, from, wait=0){
+  const to = +el?.textContent; if(!el || calm.matches || !isFinite(to) || from === to) return;
+  const t0 = performance.now()+wait, ms = 700; el.textContent = from;
+  const run = t => { const p = Math.min(1, Math.max(0,(t-t0)/ms)); el.textContent = Math.round(from+(to-from)*(1-(1-p)**3)); if(p < 1 && el.isConnected) requestAnimationFrame(run); };
+  requestAnimationFrame(run);
+}
+const growBar = (row, from, wait) => move(row.querySelector('.bar i'), [{transform:`scaleX(${from})`},{transform:'none'}], 900, wait);
 // ── 탭: 새로고침 버튼과 '기준' 시각은 보고 있는 탭의 것을 보여준다 ──
 let curTab = 'rent';
 const tabInfo = {rent:{}, lost:{}};
@@ -273,12 +282,13 @@ function render(){
     </div>`;
   }).join('');
   // 처음에는 차례로 나타나고, 자동 갱신 때는 숫자가 바뀐 물품만 움직인다
-  if(!before) rise(wrap);
+  if(!before){ rise(wrap); rise(document.getElementById('notice-body'), 240); }
   types.forEach((t,i) => {
     const old = before?.[t], now = shownState[t], row = wrap.children[i];
     if(old && old.avail === now.avail && old.pct === now.pct) return;
-    if(now.pct) move(row.querySelector('.bar i'), [{transform:`scaleX(${old ? old.pct/now.pct : 0})`},{transform:'none'}], 520, before ? 0 : 80+i*30);
-    if(old && old.avail !== now.avail) move(row.querySelector('.av'), [{opacity:.2,transform:'translateY(6px)'},{opacity:1,transform:'none'}], 320);
+    if(now.pct) growBar(row, old ? old.pct/now.pct : 0, before ? 0 : 120+i*60);
+    if(!old || old.avail !== now.avail) countTo(row.querySelector('.av b'), old ? old.avail : 0, before ? 0 : 120+i*60);
+    if(old && old.avail !== now.avail) move(row.querySelector('.av'), [{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'none'}], 520);
   });
   // 관리자 페이지가 아직 공개 요약을 만들지 않았으면 안내 표시
   const note = document.getElementById('state-note');
@@ -460,7 +470,7 @@ $("chips").addEventListener("click", (e) => {
 const seen = new Set();
 $("list").addEventListener("load", (e) => {
   if (e.target.tagName !== "IMG" || seen.has(e.target.src)) return;
-  seen.add(e.target.src); move(e.target, [{ opacity: 0 }, { opacity: 1 }], 260);
+  seen.add(e.target.src); move(e.target, [{ opacity: 0, transform: "scale(1.08)" }, { opacity: 1, transform: "none" }], 480);
 }, true);
 return load;
 })();
@@ -476,7 +486,11 @@ function showTab(t, animate=true){
   if(t === 'lost' && !lostOpened){ lostOpened = true; loadLost(); }
   if(old === t) return;
   scrollTo(0,0);
-  if(animate) move(document.getElementById('p-'+t), [{opacity:.2,transform:`translateX(${t === 'lost' ? 24 : -24}px)`},{opacity:1,transform:'none'}], 260);
+  if(!animate) return;
+  move(document.getElementById('p-'+t), [{opacity:0,transform:`translateX(${t === 'lost' ? 72 : -72}px)`},{opacity:1,transform:'none'}], 380);
+  // 들어온 탭의 목록도 차례로 올라오고, 수량 막대가 다시 차오른다
+  if(t === 'lost') rise(document.getElementById('list'), 60);
+  else [...document.getElementById('cards').children].forEach((row,i) => { if(row.querySelector('.bar i')) growBar(row, 0, 100+i*60); });
 }
 const hashTab = () => location.hash === '#lost' ? 'lost' : 'rent';
 document.querySelector('.tabs').addEventListener('click', e => {
@@ -508,7 +522,7 @@ window.addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();_dp=e;
   if(!localStorage.getItem('pwa-dismissed-public')){
     const b=document.getElementById('pwa-banner');b.style.display='flex';
-    move(b,[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],320);
+    move(b,[{opacity:0,transform:'translateY(80px)'},{opacity:1,transform:'none'}],460);
   }
 });
 document.getElementById('pwa-install-btn').addEventListener('click',async()=>{
