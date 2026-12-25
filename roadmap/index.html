@@ -75,10 +75,8 @@ main{padding-block:16px 36px}
 /* 한 학년씩 보기: 두 학기가 화면 폭에 꼭 맞고, 밀면 한 학년씩 넘어간다 */
 #scr.one,#scr.all,#scr.win{scrollbar-width:none;transition:height .38s cubic-bezier(.3,.7,.2,1)}
 #scr.one::-webkit-scrollbar,#scr.win::-webkit-scrollbar,#scr.all::-webkit-scrollbar{display:none}
-#scr.all{overflow-x:hidden}
-#scr.one.snap,#scr.win{scroll-snap-type:x mandatory}
-#scr.win h2{scroll-snap-stop:always;scroll-margin-left:-4px}
-#scr.one h2:nth-of-type(odd){scroll-snap-align:start;scroll-snap-stop:always}
+/* 옆으로 넘기는 동작은 아래 스크립트가 직접 한다 */
+#scr.one,#scr.all,#scr.win{overflow-x:hidden;touch-action:pan-y}
 .one .c{font-size:14px}.one .c small{font-size:12px}
 :is(.all,.win).sub .c{padding-inline:2px;letter-spacing:-.05em}:is(.all,.win).sub .tag{font-size:10px;padding:0 4px}
 .c .to{display:none}.one .c .to,.sub:not(.win) .c .to{display:block;color:var(--line)}
@@ -141,7 +139,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 #shp:empty{display:none}
 .req #shp{background:var(--req-p);color:var(--req)}.sel #shp{background:var(--sel-p);color:var(--sel)}.gen #shp{background:var(--gen-p);color:var(--gen)}.edu #shp{background:#e3f2e6;color:#1f6b35}
 .sh.req,.sh.sel,.sh.gen,.sh.edu{background:none;color:var(--text)}
-.sb{overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+.sb{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 18px calc(24px + env(safe-area-inset-bottom))}
 .sb .facts{padding:0}
 .sb h3{font-size:14px;margin:14px 0 5px}.sb>p{font-size:14.5px;line-height:1.65}
 .go{display:block;min-height:26px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
@@ -256,7 +254,7 @@ const wires=()=>{const m=$('mapbox'),cs=[...m.querySelectorAll('.c')].map(e=>({n
    d+=`L${u(o)}Q${p} ${u(q)}`}
   return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2"${k==='alt'?' stroke-dasharray="4 3"':''}/>`+(arrow?`<path d="M${x2-9} ${y2-5}L${x2-1} ${y2}L${x2-9} ${y2+5}z" fill="${c}"/>`:'')+(k==='thesis'?`<path d="M${x1+9} ${y1-5}L${x1+1} ${y1}L${x1+9} ${y1+5}z" fill="${c}"/>`:'')}).join('')};
 const wide=matchMedia('(min-width:1100px)');
-let ys=wide.matches?[]:[1],yr=ys[0]||0,busy=0;
+let ys=wide.matches?[]:[1],yr=ys[0]||0;
 // 휴대폰에서 한 학년만 볼 때는 밀어서 넘길 수 있게 네 학년을 모두 놓는다
 // 이어진 두세 학년도 마찬가지로 네 학년을 놓고, 고른 수만큼 한 화면에 맞춘다
 const win=()=>!wide.matches&&ys.length>0&&ys.length<4&&ys[ys.length-1]-ys[0]===ys.length-1;
@@ -268,7 +266,7 @@ const left=y=>(y-1)*scr.clientWidth/ys.length;
 let K=1;
 // 화면 폭에 맞춰 놓기. 전체는 한 장을 줄여서, 학년은 두 학기가 폭에 꼭 맞게
 const lay=()=>{const m=$('mapbox'),f=$('fit'),w=wide.matches,cw=scr.clientWidth;if(drawn!==shown().join())paint();const wn=win()&&!yr?ys.length:0,n=PS.length*2,sub=n<8||wn>0;K=1;
- scr.className=(w?'':yr?'one snap':wn?'win':'all')+(sub?' sub':'');m.style.transform='';f.style.cssText='';at=0;if(!wn)m.querySelectorAll('h2').forEach(h=>h.style.scrollSnapAlign='');m.style.gridTemplateColumns=`repeat(${n},var(--w))`;
+ scr.className=(w?'':yr?'one':wn?'win':'all')+(sub?' sub':'');m.style.transform='';f.style.cssText='';m.style.gridTemplateColumns=`repeat(${n},var(--w))`;
  scr.parentNode.style.maxWidth=w&&sub?n*230+'px':'';
  if(w){m.style.removeProperty('--w');m.style.removeProperty('--g');scr.style.height='';wires();return 1}
  // 여러 학년을 함께 볼 때는 칸을 좁혀 글자가 덜 작아지게
@@ -276,14 +274,14 @@ const lay=()=>{const m=$('mapbox'),f=$('fit'),w=wide.matches,cw=scr.clientWidth;
  m.style.setProperty('--w',yr?cw/2-24+'px':sub?Math.max(84,cw/(wn*2||n)-16)+'px':'104px');wires();
  if(yr){tall();return 1}
  if(wn){K=cw*4/wn/m.offsetWidth;m.style.transform=`scale(${K})`;f.style.cssText=`width:${cw*4/wn}px;height:${m.offsetHeight*K}px`;
-  at=0;stops();tall();return K}
+  tall();return K}
  const k=cw/m.offsetWidth;m.style.transform=`scale(${k})`;f.style.cssText=`width:${cw}px;height:${m.offsetHeight*k}px`;scr.style.height=m.offsetHeight*k+'px';return k};
 // 그 학년 과목이 끝나는 곳까지만 보이게
-const tall=()=>{const m=$('mapbox');scr.style.height=Math.max(...[...m.querySelectorAll('[data-col]')].filter(c=>ys.includes(Math.ceil(c.dataset.col/2))).map(c=>c.offsetTop+c.offsetHeight))*K+24+'px'};
+const tall=()=>{const m=$('mapbox');scr.style.height=Math.max(...[...m.querySelectorAll('[data-col]')].map(c=>c.offsetTop+c.offsetHeight))*K+24+'px'};
 // 학년을 켜고 끈다. 과목이 원래 있던 자리에서 새 자리로 움직인다
 const goYears=l=>{l=l.length>3?[]:[...l].sort();if(l.join()===ys.join())return;
  const m=$('mapbox'),key=e=>e.dataset.c+e.dataset.col,was=new Map([...m.querySelectorAll('.c')].map(e=>[key(e),e.getBoundingClientRect()]));
- ys=l;yr=l.length===1?l[0]:0;years();busy=1;const k=lay();scr.scrollLeft=win()?left(l[0]):0;requestAnimationFrame(()=>{if(busy===1)busy=0});
+ ys=l;yr=l.length===1?l[0]:0;years();const k=lay();home();
  const x0=scr.getBoundingClientRect();
  m.querySelectorAll('.c').forEach(e=>{const a=was.get(key(e)),b=e.getBoundingClientRect();if(b.right<x0.left-x0.width||b.left>x0.right+x0.width)return;
   if(!a){e.animate([{opacity:0},{opacity:1}],{duration:MS,easing:EASE});return}
@@ -293,17 +291,33 @@ const goYears=l=>{l=l.length>3?[]:[...l].sort();if(l.join()===ys.join())return;
 const flip=y=>y?goYears(ys.includes(y)?ys.length>1?ys.filter(x=>x!==y):ys:[...ys,y]):goYears([]);
 wide.addEventListener('change',()=>{ys=wide.matches?[]:[1];yr=ys[0]||0;years();map()});
 // 손으로 밀어 넘겼을 때 버튼도 따라가기
-let at=0;const near=()=>Math.min(5-ys.length,Math.max(1,Math.round(scr.scrollLeft*ys.length/scr.clientWidth)+1));
-const stops=()=>$('mapbox').querySelectorAll('h2').forEach((h,i)=>{const y=i/2+1;h.style.scrollSnapAlign=i%2||y>5-ys.length||at&&Math.abs(y-at)>1?'none':'start'});
-scr.addEventListener('touchstart',e=>{if(e.touches.length>1||!win())return;at=near();stops()},{passive:true});
-// 끝에서 더 밀어도 브라우저가 이전 페이지로 나가지 않게
-let hx=null,hy=0;
-scr.addEventListener('touchstart',e=>{hx=e.touches.length===1?e.touches[0].clientX:null;hy=e.touches[0].clientY},{passive:true});
-scr.addEventListener('touchmove',e=>{if(hx===null||!e.cancelable)return;const dx=e.touches[0].clientX-hx,dy=e.touches[0].clientY-hy;if(Math.abs(dx)>Math.abs(dy)&&(dx>0?scr.scrollLeft<=1:scr.scrollLeft>=scr.scrollWidth-scr.clientWidth-1))e.preventDefault();else hx=null},{passive:false});
-scr.addEventListener('wheel',()=>{if(at){at=0;if(win())stops()}},{passive:true});
-scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=at?Math.max(at-1,Math.min(at+1,near())):near();if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}},{passive:true});
+// 브라우저의 관성에 맡기면 아이폰에서 여러 학년을 건너뛰므로, 자리는 늘 여기서 정한다
+let ride=0,drag=null,slid=0;
+const home=()=>{cancelAnimationFrame(ride);ride=0;drag=null;scr.scrollLeft=win()?left(ys[0]):0};
+const glide=()=>{cancelAnimationFrame(ride);const a=scr.scrollLeft,b=left(ys[0]),t0=performance.now();
+ const f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/300));scr.scrollLeft=a+(b-a)*(1-Math.pow(1-p,3));ride=p<1?requestAnimationFrame(f):0};ride=requestAnimationFrame(f)};
+const step=d=>{const n=ys.length,y=Math.min(5-n,Math.max(1,ys[0]+d));if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}glide()};
+scr.addEventListener('touchstart',e=>{if(e.touches.length>1||wide.matches){if(drag&&win())glide();drag=null;return}
+ const t=e.touches[0];cancelAnimationFrame(ride);ride=0;drag={x:t.clientX,y:t.clientY,s:scr.scrollLeft,ax:0,p:[[e.timeStamp,t.clientX]]}},{passive:true});
+scr.addEventListener('touchmove',e=>{const g=drag;if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+ if(!g.ax){if(Math.hypot(dx,dy)<8)return;g.ax=Math.abs(dx)>Math.abs(dy)?1:2;if(g.ax===1)g.x+=Math.sign(dx)*8}
+ if(g.ax===2)return;if(e.cancelable)e.preventDefault();if(!win())return;
+ g.p.push([e.timeStamp,t.clientX]);const u=scr.clientWidth/ys.length,c=left(ys[0]);
+ scr.scrollLeft=Math.max(c-u,Math.min(c+u,g.s-(t.clientX-g.x)))},{passive:false});
+const drop=e=>{const g=drag;drag=null;if(!g||!win())return;if(g.ax!==1){if(Math.abs(scr.scrollLeft-left(ys[0]))>.5)glide();return}
+ slid=e.timeStamp;const u=scr.clientWidth/ys.length,m=scr.scrollLeft-left(ys[0]),z=g.p[g.p.length-1],q=g.p.find(p=>z[0]-p[0]<100)||z,v=z[0]>q[0]&&e.timeStamp-z[0]<80?(q[1]-z[1])/(z[0]-q[0]):0;
+ step(e.type==='touchcancel'?0:Math.abs(v)>.3?(Math.sign(v)===Math.sign(m)||Math.abs(m)<2?Math.sign(v):0):Math.abs(m)>u*.3?Math.sign(m):0)};
+scr.addEventListener('touchend',drop);scr.addEventListener('touchcancel',drop);
+// 밀고 나서 손을 뗀 자리의 과목이 눌리지 않게
+scr.addEventListener('click',e=>{if(slid&&e.timeStamp-slid<350){e.preventDefault();e.stopPropagation()}},true);
+// 터치패드·키보드
+let rest=0;scr.addEventListener('wheel',e=>{if(!win()||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();const t=e.timeStamp,go=t-rest>160;rest=t;if(go)step(Math.sign(e.deltaX))},{passive:false});
+scr.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&win()){e.preventDefault();step(d)}});
+// 초점 이동처럼 다른 이유로 밀렸을 때도 버튼과 자리를 맞춘다
+let idle=0;scr.addEventListener('scroll',()=>{clearTimeout(idle);idle=setTimeout(()=>{if(ride||drag||!win())return;const n=ys.length,u=scr.clientWidth/n;if(Math.abs(scr.scrollLeft-left(ys[0]))<2)return;
+ const y=Math.min(5-n,Math.max(1,Math.round(scr.scrollLeft/u)+1));if(y===ys[0])scr.scrollLeft=left(y);else step(y-ys[0])},120)},{passive:true});
 let lastW=0;
-const map=()=>{if($('p-map').hidden)return;busy=0;lay();if(win()){busy=1;scr.scrollLeft=left(ys[0]);requestAnimationFrame(()=>{if(busy===1)busy=0})}};
+const map=()=>{if($('p-map').hidden)return;const g=drag;lay();home();if(g&&win()){g.s=left(ys[0]);drag=g;scr.scrollLeft=g.s}};
 const ro=new ResizeObserver(()=>{if(scr.clientWidth&&scr.clientWidth!==lastW){lastW=scr.clientWidth;map()}});ro.observe(scr);
 
 let kind='all';
@@ -381,6 +395,9 @@ sheet.addEventListener('close',()=>{document.body.classList.remove('lock');sheet
 $('x').onclick=shut;sheet.addEventListener('click',e=>{if(e.target===sheet)shut()});
 // 아래로 끌어서 닫기: 제목을 잡거나, 내용이 맨 위일 때
 {let y0=null,dy=0;
+// 창 안에서 옆으로 밀 때 브라우저가 이전 페이지로 나가지 않게
+let sx=0,sy=0;sheet.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+sheet.addEventListener('touchmove',e=>{const t=e.touches[0];if(e.cancelable&&Math.abs(t.clientX-sx)>Math.abs(t.clientY-sy))e.preventDefault()},{passive:false});
 sheet.addEventListener('touchstart',e=>{y0=!leaving&&e.touches.length===1&&(e.target.closest('.sh')||$('sb').scrollTop<=0)?e.touches[0].clientY:null;dy=0},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){if(e.cancelable)e.preventDefault();sheet.style.transform=`translateY(${dy}px)`}else{sheet.style.transform='';if(!e.target.closest('.sh'))y0=null}},{passive:false});
 const end=()=>{if(y0===null)return;y0=null;if(dy>90)shut();else if(dy>0){sheet.animate([{transform:sheet.style.transform},{transform:'none'}],{duration:200,easing:EASE});sheet.style.transform=''}};
