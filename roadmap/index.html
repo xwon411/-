@@ -148,6 +148,8 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .maj h3{color:var(--text-muted);font-size:12.5px;margin:14px 0 0}
 .maj button,.maj span{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-size:15px;font-weight:700}
 .maj span{color:var(--text-muted);font-weight:500}.maj small{font-size:12.5px}
+#sheet:focus{outline:none}
+.win .c{font-size:12.5px}
 /* 아이폰 햅틱: 보이는 버튼 위에 투명한 스위치를 겹친다 (대여 앱과 같은 방식) */
 :where([data-tap]){position:relative}
 .tap{display:block;position:absolute;inset:0;margin:0;padding:0;border-radius:inherit;z-index:2;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -274,7 +276,7 @@ const lay=()=>{const m=$('mapbox'),f=$('fit'),w=wide.matches,cw=scr.clientWidth;
  m.style.setProperty('--w',yr?cw/2-24+'px':sub?Math.max(84,cw/(wn*2||n)-16)+'px':'104px');wires();
  if(yr){tall();return 1}
  if(wn){K=cw*4/wn/m.offsetWidth;m.style.transform=`scale(${K})`;f.style.cssText=`width:${cw*4/wn}px;height:${m.offsetHeight*K}px`;
-  m.querySelectorAll('h2').forEach((h,i)=>h.style.scrollSnapAlign=i%2||i/2+1>5-wn?'none':'start');tall();return K}
+  at=0;stops();tall();return K}
  const k=cw/m.offsetWidth;m.style.transform=`scale(${k})`;f.style.cssText=`width:${cw}px;height:${m.offsetHeight*k}px`;scr.style.height=m.offsetHeight*k+'px';return k};
 // 그 학년 과목이 끝나는 곳까지만 보이게
 const tall=()=>{const m=$('mapbox');scr.style.height=Math.max(...[...m.querySelectorAll('[data-col]')].filter(c=>ys.includes(Math.ceil(c.dataset.col/2))).map(c=>c.offsetTop+c.offsetHeight))*K+24+'px'};
@@ -286,12 +288,16 @@ const goYears=l=>{l=l.length>3?[]:[...l].sort();if(l.join()===ys.join())return;
  m.querySelectorAll('.c').forEach(e=>{const a=was.get(key(e)),b=e.getBoundingClientRect();if(b.right<x0.left-x0.width||b.left>x0.right+x0.width)return;
   if(!a){e.animate([{opacity:0},{opacity:1}],{duration:MS,easing:EASE});return}
   const dx=((a.left+a.right)-(b.left+b.right))/2/k,dy=((a.top+a.bottom)-(b.top+b.bottom))/2/k;
-  e.animate([{transform:`translate(${dx}px,${dy}px)`+(calm.matches?'':` scale(${a.width/b.width})`)},{transform:'none'}],{duration:MS,easing:EASE})});
+  e.animate([{transform:`translate(${dx}px,${dy}px)`+(calm.matches?'':` scale(${Math.min(a.width/b.width,a.height/b.height)})`)},{transform:'none'}],{duration:MS,easing:EASE})});
  m.querySelectorAll('h2,.band,.bl,.box,.empty,#wires').forEach(e=>e.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:MS+120}))};
 const flip=y=>y?goYears(ys.includes(y)?ys.length>1?ys.filter(x=>x!==y):ys:[...ys,y]):goYears([]);
 wide.addEventListener('change',()=>{ys=wide.matches?[]:[1];yr=ys[0]||0;years();map()});
 // 손으로 밀어 넘겼을 때 버튼도 따라가기
-scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=Math.min(5-n,Math.max(1,Math.round(scr.scrollLeft*n/scr.clientWidth)+1));if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}},{passive:true});
+let at=0;const near=()=>Math.min(5-ys.length,Math.max(1,Math.round(scr.scrollLeft*ys.length/scr.clientWidth)+1));
+const stops=()=>$('mapbox').querySelectorAll('h2').forEach((h,i)=>{const y=i/2+1;h.style.scrollSnapAlign=i%2||y>5-ys.length||at&&Math.abs(y-at)>1?'none':'start'});
+scr.addEventListener('touchstart',e=>{if(e.touches.length>1||!win()||yr)return;at=near();stops()},{passive:true});
+scr.addEventListener('wheel',()=>{if(at){at=0;if(win()&&!yr)stops()}},{passive:true});
+scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=at&&n>1?Math.max(at-1,Math.min(at+1,near())):near();if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}},{passive:true});
 let lastW=0;
 const map=()=>{if($('p-map').hidden)return;busy=0;lay();if(win()){busy=1;scr.scrollLeft=left(ys[0]);requestAnimationFrame(()=>{if(busy===1)busy=0})}};
 const ro=new ResizeObserver(()=>{if(scr.clientWidth&&scr.clientWidth!==lastW){lastW=scr.clientWidth;map()}});ro.observe(scr);
@@ -334,7 +340,7 @@ $('notes').querySelectorAll('details').forEach(d=>{const u=d.querySelector('ul')
 const sheet=$('sheet');
 const show=(cls,t,p,html)=>{$('sh').className='sh '+cls;$('sht').textContent=t;$('shp').textContent=p;$('sb').innerHTML=html;$('sb').scrollTop=0;sheet.style.transform='';document.body.classList.add('lock');
  if(sheet.open&&!leaving){[$('sh').firstElementChild,$('shp'),$('sb')].forEach(e=>e.animate([{opacity:0,transform:'translateX(18px)'},{opacity:1,transform:'none'}],{duration:240,easing:EASE}));return}
- leaving?.cancel();leaving=null;if(!sheet.open)sheet.showModal();sheet.animate(pose('none'),{duration:300,easing:EASE});fade(0,1,240)};
+ leaving?.cancel();leaving=null;if(!sheet.open){sheet.tabIndex=-1;sheet.showModal();sheet.focus({preventScroll:true})}sheet.animate(pose('none'),{duration:300,easing:EASE});fade(0,1,240)};
 let leaving=null;
 const low=()=>innerWidth<700&&!calm.matches;
 const pose=from=>low()?[{transform:'translateY(100%)'},{transform:from}]:[{opacity:0,transform:innerWidth<700?'none':'translateY(14px)'},{opacity:1,transform:'none'}];
