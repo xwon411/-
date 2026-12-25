@@ -193,11 +193,13 @@ tbody td{padding:10px 13px;vertical-align:middle;}
 @keyframes bl{0%,100%{opacity:1}50%{opacity:.25}}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;}
 .modal-overlay.open,.modal-overlay.closing{display:flex;}
+.modal-overlay.open{animation:ovIn .3s ease}
 .modal-overlay.closing{pointer-events:none}
-.bar-grow{transform-origin:left;animation:barGrow .5s cubic-bezier(.2,.78,.24,1) backwards}
+.bar-grow{transform-origin:left;animation:barGrow .9s cubic-bezier(.2,.78,.24,1) backwards}
 @keyframes barGrow{from{transform:scaleX(0)}}
-.modal{background:var(--surface);border-radius:14px;width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.18);animation:mIn .12s ease-out;}
-@keyframes mIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.modal{background:var(--surface);border-radius:14px;width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.18);animation:mIn .26s cubic-bezier(.2,.78,.24,1);}
+@keyframes ovIn{from{background-color:rgba(0,0,0,0)}}
+@keyframes mIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
 .modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:10;}
 .modal-title{font-size:15px;font-weight:700;}.modal-sub{font-size:11px;color:var(--text-muted);margin-top:3px;}
 .modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-muted);padding:4px;line-height:1;flex-shrink:0;}
@@ -630,7 +632,7 @@ tbody td:has(.ib-sq){padding-top:8px;padding-bottom:8px}
   .ms-badge{margin-left:auto;background:#fde2e2;color:#c42020;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px}
 }
 
-.main{min-width:0}
+.main{min-width:0;overflow-x:clip}
 
 /* 대여제한: 2열 카드, 색은 상태 표시와 문자 발송 버튼에만 */
 .bl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;margin-top:12px;align-items:start}
@@ -924,7 +926,7 @@ thead th{background:#f7f6f2}
   #page-blacklist select.flt{flex:1;min-width:0}
   /* 창은 아래에서 올라오는 시트 */
   .modal-overlay{align-items:flex-end}
-  .modal{width:100%!important;max-width:none!important;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheetIn .24s cubic-bezier(.2,.78,.24,1)}
+  .modal{width:100%!important;max-width:none!important;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:sheetIn .36s cubic-bezier(.2,.78,.24,1)}
   .modal-header{padding:22px 18px 12px;border-bottom:none;touch-action:none}
   .modal-header::before{content:'';position:absolute;top:9px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--border)}
   .modal-body{padding:8px 18px 14px}.modal-footer{padding:8px 18px 18px}
@@ -1033,7 +1035,7 @@ button,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transpare
 .sms-send{display:flex;gap:8px;margin-top:4px}.sms-send .btn{flex:1;justify-content:center;min-height:42px}
 .sms-acc{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-muted)}.sms-acc b{flex:1;min-width:0;font-weight:600;color:var(--text)}
 .sms-hint{font-size:12px;color:var(--text-muted);line-height:1.5}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.modal,.toast,.bar-grow{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.modal,.modal-overlay,.toast,.bar-grow{animation:none!important}}
 /* ═════════ 분실물 관리 ═════════ */
 .lf-tools{display:flex;gap:8px;padding:14px 20px;border-bottom:1px solid var(--border)}
 .lf-tools .search-wrap{flex:1;min-width:0}.lf-tools .search-wrap input{width:100%;font-size:14px}
@@ -4474,6 +4476,7 @@ async function exportBackup(){
 // ══ UTILS ══
 
 let _shownPage='dashboard';
+let _navSlot=0; // 아래 메뉴에서 지금 자리 (화면이 넘어오는 방향)
 function showPage(id){
   // 대여 제한에서 다른 페이지로 가면 '문자 미발송만 보기' 해제 → 돌아오면 전체 목록
   if(id!=='blacklist'&&_blNewOnly){_blNewOnly=false;renderBlacklist();}
@@ -4496,8 +4499,9 @@ function showPage(id){
   [...document.querySelectorAll('.nav-item')].find(n=>n.textContent.includes(L[id]||''))?.classList.add('active');
   const mn=document.getElementById('mnav-'+id);if(mn)mn.classList.add('active');
   document.getElementById('mob-title').textContent={dashboard:'대여 관리',blacklist:'대여 제한'}[id]||L[id];
-  setNavSlot(Math.max(0,['dashboard','rentals','inventory','unpaid'].indexOf(id)+1||5)-1);
-  if(pageChanged){_shownPage=id;if(innerWidth<=768)scrollTo(0,0);motion(pageEl,[{opacity:.4,transform:'translateY(5px)'},{opacity:1,transform:'none'}],170);}
+  const slot=Math.max(0,['dashboard','rentals','inventory','unpaid'].indexOf(id)+1||5)-1,turn=Math.sign(slot-_navSlot);
+  _navSlot=slot;setNavSlot(slot);
+  if(pageChanged){_shownPage=id;if(innerWidth<=768)scrollTo(0,0);motion(pageEl,[{opacity:0,transform:innerWidth<=768&&turn?`translateX(${turn*48}px)`:'translateY(20px)'},{opacity:1,transform:'none'}],320);}
   // 하단 메뉴에 없는 페이지(대여제한·통계·의약품)는 '더보기'에 표시
   document.querySelector('.fab').setAttribute('aria-label',id==='lost'?'분실물 등록':'대여 등록');
   if(['blacklist','stats','medicine','lost'].includes(id))document.getElementById('mnav-more')?.classList.add('active');
@@ -4522,13 +4526,20 @@ function hideModal(el){
   el.classList.remove('open');
   if(dragged||!panel?.animate||reduceMotion.matches)return;
   el.classList.add('closing');
-  const opt={duration:160,easing:'ease-in',fill:'forwards'};
-  const run=el._exit=[el.animate([{opacity:1},{opacity:0}],opt),panel.animate([{transform:'none'},{transform:innerWidth<=768?'translateY(60px)':'translateY(8px)'}],opt)];
+  const opt={duration:240,easing:'ease-in',fill:'forwards'};
+  const run=el._exit=[el.animate([{opacity:1},{opacity:0}],opt),panel.animate([{transform:'none'},{transform:innerWidth<=768?'translateY(100%)':'translateY(20px) scale(.97)'}],opt)];
   const done=()=>{if(el._exit!==run)return;el._exit=null;el.classList.remove('closing');run.forEach(a=>a.cancel());};
   run[0].finished.then(done,done);
 }
 // 직접 누른 탭·필터·쪽 이동에만 쓰는 목록 전환 (검색어 입력·자동 갱신에는 쓰지 않아 느려지지 않음)
-function swapIn(el,x=0){motion(el,[{opacity:.2,transform:x?`translateX(${x}px)`:'translateY(8px)'},{opacity:1,transform:'none'}],220);}
+// x가 있으면 통째로 옆에서, 없으면 화면에 보이는 것만 하나씩 차례로 올라온다
+function swapIn(el,x=0){
+  if(!el||reduceMotion.matches||!el.animate)return;
+  if(x){motion(el,[{opacity:0,transform:`translateX(${x*2.4}px)`},{opacity:1,transform:'none'}],320);return;}
+  const box=[el.querySelector('.mobile-card-list'),el.querySelector('tbody')].find(b=>b?.offsetParent)||el;
+  const kids=[...box.children].slice(0,30).filter(k=>k.getBoundingClientRect().top<innerHeight),gap=kids.length>12?14:42;
+  kids.forEach((k,i)=>k.animate([{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'none'}],{duration:340,delay:i*gap,easing:'cubic-bezier(.2,.78,.24,1)',fill:'backwards'}));
+}
 function swapRentals(x){swapIn(document.getElementById('tbl-rentals').closest('.tbl-wrap'),x);}
 // Esc: 가장 위에 열린 창 닫기 (자동완성 목록·편집 중인 입력칸은 각자 Esc를 먼저 처리)
 document.addEventListener('keydown',e=>{
@@ -4569,7 +4580,7 @@ function toast(msg,type='inf',action=null){
     el.appendChild(b);
   }
   c.appendChild(el);
-  setTimeout(()=>{const a=motion(el,[{opacity:1},{opacity:0,transform:'translateY(-6px)'}],180),gone=()=>el.remove();a?a.finished.then(gone,gone):gone();},action?7000:3500);
+  setTimeout(()=>{const a=motion(el,[{opacity:1},{opacity:0,transform:'translateY(14px) scale(.96)'}],260),gone=()=>el.remove();a?a.finished.then(gone,gone):gone();},action?7000:3500);
   if(type==='ok')buzz(16);else if(type==='err')buzz([30,50,30]);
 }
 // 저장 중 표시 — 0.25초 이상 걸리는 저장에만 표시(빠른 저장은 깜빡임 방지)
