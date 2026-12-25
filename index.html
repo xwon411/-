@@ -541,10 +541,9 @@ button,input,select,textarea{font-family:var(--font)}
 .today-b b{font-size:13px;color:var(--text);margin-left:4px;font-weight:500}
 .today-b .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 @media(max-width:768px){.today-b{gap:12px;padding:9px 12px}}
-/* 문자 미발송 알약 (대시보드 요약 띠 / 대여 제한 제목 옆) */
-.pt-nu{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#b42318;background:#fff1ef;border:1px solid #f6d5d0;border-radius:20px;padding:3px 10px;cursor:pointer;font-family:var(--font);white-space:nowrap}
-.pt-nu i{width:6px;height:6px;border-radius:50%;background:#dc2626;display:inline-block}
-.pt-nu.on{background:#c42020;color:#fff;border-color:#c42020}.pt-nu.on i{background:#fff}
+/* 문자 미발송 버튼 — 카드의 상태 줄과 같은 검은 글자 + 옅은 바탕 (대시보드 요약 띠 / 대여 제한 제목 옆) */
+.pt-nu{display:inline-flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--text);background:#fbe4e1;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-family:var(--font);white-space:nowrap}
+.pt-nu.on{background:#f3b9b3}
 .today-b #today-nu{margin-left:auto}
 .title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .is-alert.ok{background:var(--surface)}.is-alert.ok .is-big{color:var(--text)}.is-alert.ok .is-nm,.is-alert.ok .is-lnk{color:var(--text-muted)}
@@ -2748,9 +2747,9 @@ function _renderNuPills(){
   const n=newUnpaidRecs().length;
   if(!n)_blNewOnly=false;
   const d=document.getElementById('today-nu');
-  if(d){d.style.display=n?'':'none';d.innerHTML=`<i></i>문자 미발송 ${n}`;}
+  if(d){d.style.display=n?'':'none';d.innerHTML=`문자 미발송 ${n}`;}
   const b=document.getElementById('bl-new-pill');
-  if(b){b.style.display=n?'':'none';b.innerHTML=`<i></i>문자 미발송 ${n}`;b.classList.toggle('on',_blNewOnly);}
+  if(b){b.style.display=n?'':'none';b.innerHTML=`문자 미발송 ${n}`;b.classList.toggle('on',_blNewOnly);}
 }
 function goNewUnpaid(){_blNewOnly=true;showPage('blacklist');switchBlTab('active');renderBlacklist();}
 function toggleBlNewOnly(){_blNewOnly=!_blNewOnly;if(_blTab!=='active')switchBlTab('active');renderBlacklist();}
@@ -3776,7 +3775,7 @@ function renderBlacklist(){
   // 문자 미발송만 (이 건 기준)
   const ss=document.getElementById('bl-sms')?.value||'';
   if(ss==='none')recs=recs.filter(r=>!_recSmsInfo(r).lastSent);
-  // 문자 미발송만 (제목 옆 알약)
+  // 문자 미발송만 (제목 옆 버튼)
   _renderNuPills();
   if(_blNewOnly){const nu=new Set(newUnpaidRecs().map(r=>String(r.id)));recs=recs.filter(r=>nu.has(String(r.id)));}
   const grid=document.getElementById('bl-grid');
