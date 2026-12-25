@@ -772,9 +772,13 @@ thead th{background:#f7f6f2}
 #nav-rental-btn{padding:12px}
 .sidebar-util-btn{border-radius:11px}
 /* 상태 표시: 테두리 알약 */
-.sbadge,#tbl-recent .sbadge,#tbl-rentals .sbadge,#tbl-unpaid .sbadge,#tbl-item-cond .sbadge,.m-card .sbadge,.bl-card .sbadge{border:1px solid currentColor;border-radius:20px;padding:1px 8px!important;font-size:11.5px!important;font-weight:650;line-height:1.45}
+/* 상태 표시: 상자 없이 글자만. 카드에서는 아래 줄(.rc-st)에 검은 글자로 쓰고 바탕색으로 구분 */
+.sbadge,#tbl-recent .sbadge,#tbl-rentals .sbadge,#tbl-unpaid .sbadge,#tbl-item-cond .sbadge{font-size:12.5px!important;font-weight:650;line-height:1.45}
 .sbadge::before{display:none}
-.sbadge.sb-renting{color:var(--s-renting)}
+.sbadge.sb-renting{color:var(--text)}
+.sbadge.sb-returned{color:var(--text-muted)}
+.rc-st{font-size:13px;font-weight:700;color:var(--text)}
+.sc-unpaid{--sc:#fdf0ef}.sc-unpaid-paid,.sc-lost-paid,.sc-broken-paid{--sc:#fdf3eb}.sc-lost{--sc:#f5f0fe}.sc-broken{--sc:#fcedf3}
 /* 오늘 현황: 작은 한 줄 박스 */
 .today-b{width:fit-content;max-width:100%;gap:22px;flex-wrap:nowrap;border-radius:13px;padding:8px 16px;margin-bottom:12px;white-space:nowrap}
 .today-b .tb-h{background:none;padding:0;font-size:13px}
@@ -835,14 +839,16 @@ thead th{background:#f7f6f2}
 .rc-n>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-s{font-size:12.5px;font-weight:400;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-r{text-align:right;font-size:17px;font-weight:700;white-space:nowrap}
-.rc-f{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#f7f6f2;padding:9px 14px;font-size:12.5px;color:var(--text-muted);line-height:1.55}
+.rc-f{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--sc,#f7f6f2);padding:9px 14px;font-size:12.5px;color:var(--text-muted);line-height:1.55}
+.m-card .rc-f:has(.rc-st){flex-wrap:nowrap;line-height:1.28;padding:8.5px 14px}.rc-f:has(.rc-st)>div:first-child{min-width:0}
+.rc-h.rc-only{background:var(--sc)}
 .rc-f b{color:var(--text);font-weight:600}
 .rc-f .td-actions{margin-left:auto}
 /* 대여 제한 카드 */
 .bl-card{padding:0;overflow:hidden}
 #bl-history-grid .bl-card{padding:18px 20px}
 #bl-grid .rc-h{padding:15px 18px}
-#bl-grid .rc-f{display:block;padding:10px 18px}
+#bl-grid .rc-f{display:block;padding:7px 18px;line-height:1.3}
 #bl-grid .bl-foot{margin:0;padding:11px 18px}
 .bl-card .sms-log-wrap{margin-left:0}
 /* 창 */
@@ -2136,6 +2142,18 @@ function sBadgeR(r){
     return `<span class="sbadge sb-unpaid">장기미납</span>`;
   return sBadge(r.status);
 }
+// 카드 아래 줄에 쓰는 상태 — '미납 · 3일 지남'처럼 상태와 덧붙임을 함께
+function stLine(r){
+  const [,l,paid]=sInfo(r.status).l.match(/^(.*?)(?: \((.*)\))?$/);
+  let x=paid||'';
+  if(r.status==='renting'||r.status==='unpaid'){
+    const [when,left]=dueInfo(r).text.split(' · ');
+    x=left==='오늘까지'?`오늘 ${when.split(' ')[1]}까지`:left;
+  }else if(r.status==='lost')x='분실비 미납';
+  else if(r.status==='returned'&&r.returnDate)x=fmtDate(r.returnDate);
+  return `<div class="rc-st">${esc(isLongUnpaid(r)?'장기미납':l)}${x?' · '+esc(x):''}</div>`;
+}
+function scCls(v){return sInfo(v).cl.replace('sb-','sc-');}
 // 물품 구분 — 옅은 색 네모 안에 물품 아이콘 + 이름
 const ITEM_ICO={
   umbrella:'<path d="M22 12a10 10 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/>',
@@ -2779,19 +2797,15 @@ function makeRowIdx(r,idx,cols){
 function makeMobileCard(r,cols){
   const hasActions=cols.includes('actions');
   const hasDays=cols.includes('days');
-  const hasReturnDate=cols.includes('returnDate');
-  const d=cols.includes('due')?dueCell(r):null;
-  return `<div class="m-card">
+  return `<div class="m-card ${scCls(r.status)}">
     <div class="rc-h">${itemIcon(r.item)}
-      <div class="rc-m"><div class="rc-n"><span>${esc(r.name)}</span>${sBadgeR(r)}</div>
+      <div class="rc-m"><div class="rc-n"><span>${esc(r.name)}</span></div>
         <div class="rc-s">${esc(r.phone)}</div><div class="rc-s">${esc(r.dept||'')}</div></div>
       <div class="rc-r">${esc(r.itemNum)}<div class="rc-s">${esc(ITEM_LABELS[r.item]||r.item)}</div></div>
     </div>
     <div class="rc-f"><div>
-      <div>대여 <b>${fmtDate(r.date)}</b></div>
-      ${hasReturnDate&&r.returnDate?`<div>반납 <b>${fmtDate(r.returnDate)}</b></div>`:''}
-      ${d?`<div>${d.k} <b style="color:${d.color}">${d.short||d.text}</b></div>`:''}
-      ${hasDays?`<div>경과 <b style="color:var(--s-unpaid)">${daysSince(r.date)}일</b></div>`:''}
+      ${stLine(r)}
+      <div>대여 ${hasDays&&r.date?`${fmtDate(r.date).slice(5,10)} · ${daysSince(r.date)}일째`:fmtDate(r.date)}</div>
     </div>${hasActions?actionBtns(r):''}</div>
   </div>`;
 }
@@ -2972,12 +2986,12 @@ function renderUnpaid(){
     </div></td>
   </tr>`).join('');
   // 모바일 카드 렌더링
-  setMobileCards('tbl-item-cond',directItems.map(({key,type,num,val})=>`
-      <div class="m-card">
-        <div class="rc-h">${itemIcon(type)}
-          <div class="rc-m"><div class="rc-n"><span>${esc(ITEM_LABELS[type]||type)}</span>${sBadge(val&&typeof val==='object'?val.v:val)}</div><div class="rc-s">${esc(num)}</div></div>
+  setMobileCards('tbl-item-cond',directItems.map(({key,type,num,val})=>{const v=val&&typeof val==='object'?val.v:val;return `
+      <div class="m-card ${scCls(v)}">
+        <div class="rc-h rc-only">${itemIcon(type)}
+          <div class="rc-m"><div class="rc-n"><span>${esc(ITEM_LABELS[type]||type)} ${esc(num)}</span></div><div class="rc-st">${esc(sInfo(v).l)}</div></div>
           <button class="btn btn-green btn-sm" onclick="restoreItemFromUnpaid('${esc(escJs(key))}','${esc(escJs(type))}','${esc(escJs(num))}')">복구</button></div>
-      </div>`).join(''),'물품 자체 이상 없음');
+      </div>`;}).join(''),'물품 자체 이상 없음');
   // 기본 섹션1 활성화 (초기 렌더시, 탭2가 활성화된 경우 강제 전환 방지)
   if(!document.getElementById('utab-2')?.classList.contains('active')) switchUnpaidTab(1);
 }
@@ -3771,8 +3785,6 @@ function renderBlacklist(){
     const rid=String(r.id);
     const N=esc(escJs(r.name)),P=esc(escJs(r.phone)),I=esc(escJs(rid));
     const {logs,lastSent}=_recSmsInfo(r);
-    const label=isLongUnpaid(r)?'장기미납':sInfo(r.status).l;
-    const tag=`<span class="sbadge ${sInfo(r.status).cl}">${label}</span>`;
 
     const isU=r.status==='unpaid',isL=r.status==='lost',isB=r.status==='broken',isUP=r.status==='unpaid_paid';
     const payBtns=[
@@ -3802,13 +3814,14 @@ function renderBlacklist(){
     const logToggle=logs.length?` · <button class="bl-link" onclick="toggleSmsLog('smslog-${I}')">이력 ${logs.length}건 보기</button>`:'';
     const logSection=logs.length?`<div class="sms-log-wrap" id="smslog-${esc(rid)}" style="display:none;margin-top:8px">${logHtml}</div>`:'';
 
-    return `<div class="bl-card">
+    return `<div class="bl-card ${scCls(r.status)}">
       <div class="rc-h">${itemIcon(r.item)}
-        <div class="rc-m"><div class="rc-n"><span>${esc(r.name)}</span>${tag}</div>
+        <div class="rc-m"><div class="rc-n"><span>${esc(r.name)}</span></div>
           <div class="rc-s">${esc(r.phone)}</div><div class="rc-s">${esc(r.dept||'')}</div></div>
         <div class="rc-r">${esc(r.itemNum)}<div class="rc-s">${esc(ITEM_LABELS[r.item]||r.item)}</div></div>
       </div>
       <div class="rc-f">
+        ${stLine(r)}
         <div>대여 <b>${fmtDate(r.date)}</b> · <button class="bl-link" onclick="goRentals('${N}')">내역 보기</button></div>
         <div>문자 ${smsBadge}${logToggle}</div>
         ${logSection}
