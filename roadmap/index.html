@@ -148,6 +148,10 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .maj h3{color:var(--text-muted);font-size:12.5px;margin:14px 0 0}
 .maj button,.maj span{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-size:15px;font-weight:700}
 .maj span{color:var(--text-muted);font-weight:500}.maj small{font-size:12.5px}
+/* 아이폰 햅틱: 보이는 버튼 위에 투명한 스위치를 겹친다 (대여 앱과 같은 방식) */
+:where([data-tap]){position:relative}
+.tap{display:block;position:absolute;inset:0;margin:0;padding:0;border-radius:inherit;z-index:2;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.tap input{position:absolute;inset:0;margin:0;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -287,7 +291,7 @@ const goYears=l=>{l=l.length>3?[]:[...l].sort();if(l.join()===ys.join())return;
 const flip=y=>y?goYears(ys.includes(y)?ys.length>1?ys.filter(x=>x!==y):ys:[...ys,y]):goYears([]);
 wide.addEventListener('change',()=>{ys=wide.matches?[]:[1];yr=ys[0]||0;years();map()});
 // 손으로 밀어 넘겼을 때 버튼도 따라가기
-scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=Math.min(5-n,Math.max(1,Math.round(scr.scrollLeft*n/scr.clientWidth)+1));if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall()}},{passive:true});
+scr.addEventListener('scroll',()=>{if(busy||!win())return;const n=ys.length,y=Math.min(5-n,Math.max(1,Math.round(scr.scrollLeft*n/scr.clientWidth)+1));if(y!==ys[0]){ys=ys.map((_,i)=>y+i);yr=n===1?y:0;years();tall();buzz(12)}},{passive:true});
 let lastW=0;
 const map=()=>{if($('p-map').hidden)return;busy=0;lay();if(win()){busy=1;scr.scrollLeft=left(ys[0]);requestAnimationFrame(()=>{if(busy===1)busy=0})}};
 const ro=new ResizeObserver(()=>{if(scr.clientWidth&&scr.clientWidth!==lastW){lastW=scr.clientWidth;map()}});ro.observe(scr);
@@ -380,6 +384,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.c){if(!ys.length&&!wide.matches&&d.col)goYears([Math.ceil(d.col/2)]);else open(d.c)}else if(d.m){const g=DB.M[+d.m];shut();if(g!==G){swap(g);scrollTo(0,0)}}else if(d.v){if(+d.v!==vi)swap(G,+d.v,ti)}else if(d.r){if(+d.r!==ti)swap(G,vi,+d.r)}else if(d.t){location.hash=d.t;scrollTo(0,0)}
  else if(d.y)flip(+d.y);else if(d.k){if(kind!==d.k){kind=d.k;list();rise()}}else if(d.w){if(way!==d.w){way=d.w;rules()}}});
 $('q').addEventListener('input',list);addEventListener('hashchange',tab);
+// 햅틱. 안드로이드는 진동, 아이폰은 버튼 위 스위치를 직접 누를 때 나는 기본 햅틱
+const TAP='button,summary',buzz=ms=>{if(navigator.vibrate)try{navigator.vibrate(ms)}catch{}};
+const touchSwitch=navigator.maxTouchPoints>0&&'switch' in HTMLInputElement.prototype&&!navigator.vibrate;
+document.addEventListener('click',e=>{if(e.isTrusted&&e.pointerType!=='mouse'&&navigator.maxTouchPoints&&e.target.closest?.(TAP))buzz(22)},true);
+if(touchSwitch){
+ const tapOf=el=>[...el.children].find(c=>c.classList.contains('tap'));
+ const bind=el=>{if(tapOf(el))return;const l=document.createElement('label');l.className='tap';l.setAttribute('aria-hidden','true');l.innerHTML='<input type="checkbox" switch tabindex="-1">';
+  // 눌린 뒤 원래 버튼의 click을 한 번만 대신 실행
+  let wait=null;const run=()=>{if(wait===null)return;clearTimeout(wait);wait=null;if(el.isConnected&&!el.disabled)el.click()};
+  l.onclick=e=>{e.stopPropagation();if(e.target===l&&wait===null)wait=setTimeout(run,0)};l.firstChild.onchange=run;el.dataset.tap='';el.append(l)};
+ // 화면에 보이는 버튼에만 붙인다 (모두 붙이면 글자 입력이 느려짐)
+ const seen=new WeakSet(),io=new IntersectionObserver(a=>a.forEach(({target:el,isIntersecting:on})=>{if(on){seen.add(el);bind(el)}else{seen.delete(el);tapOf(el)?.remove()}}),{rootMargin:'120px'});
+ const watch=el=>seen.has(el)?bind(el):io.observe(el);
+ document.querySelectorAll(TAP).forEach(watch);
+ new MutationObserver(rs=>{const set=new Set();for(const {target:t,addedNodes:add,removedNodes:rm} of rs){if(!t.isConnected)continue;if(rm.length&&t.matches(TAP))set.add(t);
+  for(const n of add){if(n.nodeType!==1||!n.isConnected||n.matches('.tap'))continue;if(n.matches(TAP))set.add(n);n.querySelectorAll(TAP).forEach(x=>set.add(x))}}set.forEach(watch)}).observe(document.body,{childList:true,subtree:true})}
 years();load(DB.M.find(m=>m.id===keep('roadmap-major'))||DB.M[0]);tab();
 const draw=()=>$('wires').querySelectorAll('path[fill=none]').forEach((p,i)=>{const n=p.getTotalLength();p.animate([{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{duration:600,delay:150+i*50,easing:'ease-out',fill:'backwards'})});
 (document.fonts?.ready||Promise.resolve()).then(()=>{map();draw();
