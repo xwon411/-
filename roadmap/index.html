@@ -26,7 +26,8 @@ ul{list-style:none}
 .top{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border)}
 .top-row{display:flex;align-items:center;gap:10px;height:56px}
 .top-row h1{flex:none;font-size:21px;font-weight:750;letter-spacing:-.04em}
-#pick{margin-left:auto;display:flex;align-items:center;gap:4px;height:44px;font-size:14.5px;font-weight:700;color:var(--accent)}
+#pick{margin-left:auto;display:flex;align-items:center;gap:5px;height:42px;padding:0 9px 0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:14.5px;font-weight:700;color:var(--accent)}
+#pick span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pick svg{flex:none;width:18px}
 .tabs{display:flex}
 .tabs button{position:relative;flex:1;text-align:center;padding:12px 8px 13px;font-size:14.5px;font-weight:600;color:var(--text-muted)}
@@ -143,9 +144,11 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .sb .facts{padding:0}
 .sb h3{font-size:14px;margin:14px 0 5px}.sb>p{font-size:14.5px;line-height:1.65}
 .go{display:block;min-height:26px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.maj h3{color:var(--text-muted);font-size:12.5px;margin:14px 0 0}
-.maj button,.maj span{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;font-size:15px;font-weight:700}
-.maj span{color:var(--text-muted);font-weight:500}.maj small{font-size:12.5px}
+.maj{display:grid;grid-template-columns:1fr 1fr;gap:5px 6px}.maj .solo{grid-column:1/-1;margin-top:8px}
+.maj h3{grid-column:1/-1;color:var(--text-muted);font-size:12px;line-height:1.3;margin:5px 2px 0}.maj h3:first-child{margin-top:0}
+.maj button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 6px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font-size:14px;line-height:1.3;font-weight:650}
+.maj button[aria-current]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media(max-width:350px){.maj button{font-size:13px}}
 #sheet:focus{outline:none}
 .win .c{font-size:12.5px}
 /* 아이폰 햅틱: 보이는 버튼 위에 투명한 스위치를 겹친다 (대여 앱과 같은 방식) */
@@ -374,8 +377,8 @@ const open=n=>{const c=C[n],f=c.f,r=[],add=(a,b)=>b&&r.push(`<div><dt>${a}</dt><
  add('특징',[f.star&&'재학생 설문에서 전공을 가장 잘 나타내는 과목으로 꼽힘',f.time&&'권장 학기에 듣기를 특히 권함',f.many&&'전공필수처럼 다수가 수강',f.en&&'영어로 진행(바뀔 수 있음)',f.new&&'새로 생긴 과목',f.A&&'트랙A에서 꼭 들어야 하는 과목',f.B&&'트랙B에서 꼭 들어야 하는 과목',f.tag&&f.tag,f.ban&&'타 전공 학생을 위한 과목이라 전공으로 인정되지 않음'].filter(Boolean).join('<br>'));
  const i=DB.I[c.i];
  show(c.k==='oth'?'':c.k,n,f.ban?'타 전공 학생용':KIND[c.k],`<dl class="facts">${r.join('')}</dl><h3>강의 소개</h3><p>${i?esc(i):'원본 자료에 소개가 실려 있지 않은 과목입니다.'}</p>${i&&c.is?`<p class="note">${DB.S[c.is]} 자료에 실린 소개입니다.</p>`:''}`)};
-$('pick').onclick=()=>{const g={};DB.M.forEach((m,i)=>(g[m.dept||m.name]??=[]).push([m,i]));
- show('','전공 고르기','',`<div class="maj">${Object.entries(g).map(([d,l])=>`<h3>${d}</h3>${l.map(([m,i])=>`<button data-m="${i}"${m===G?' aria-current="true"':''}>${m.name}${m===G?'<small>보는 중</small>':''}</button>`).join('')}`).join('')}</div>`)};
+$('pick').onclick=()=>{const g={};DB.M.forEach((m,i)=>(g[m.dept||'']??=[]).push([m,i]));
+ show('','전공 고르기','',`<div class="maj">${Object.entries(g).map(([d,l])=>`${d?`<h3>${d}</h3>`:''}${l.map(([m,i])=>`<button data-m="${i}"${m.dept?'':' class="solo"'}${m===G?' aria-current="true"':''}>${m.name}</button>`).join('')}`).join('')}</div>`)};
 // 전공·학번·트랙 바꾸기
 const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 const sel=(el,l,k,i)=>{el.innerHTML=l.map((x,j)=>`<button data-${k}="${j}" aria-pressed="${i===j}">${x}</button>`).join('');el.hidden=l.length<2};
@@ -408,7 +411,7 @@ const tab=()=>{const i=Math.max(0,TABS.indexOf(location.hash.slice(1))),t=TABS[i
  const bs=[...document.querySelectorAll('[data-t]')];bs[0].parentNode.style.setProperty('--i',i);bs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));TABS.forEach(x=>$('p-'+x).hidden=x!==t);vers();map();
  if(old<0)return;$('p-'+t).animate([{opacity:0,transform:`translateX(${i>old?32:-32}px)`},{opacity:1,transform:'none'}],{duration:300,easing:EASE});if(t==='courses')rise()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.c){if(!ys.length&&!wide.matches&&d.col)goYears([Math.ceil(d.col/2)]);else open(d.c)}else if(d.m){const g=DB.M[+d.m];shut();if(g!==G){swap(g);scrollTo(0,0)}}else if(d.v){if(+d.v!==vi)swap(G,+d.v,ti)}else if(d.r){if(+d.r!==ti)swap(G,vi,+d.r)}else if(d.t){location.hash=d.t;scrollTo(0,0)}
+ if(d.c){if(!ys.length&&!wide.matches&&d.col)goYears([Math.ceil(d.col/2)]);else open(d.c)}else if(d.m){const g=DB.M[+d.m];shut();if(g!==G){ys=[1,2];yr=0;years();swap(g);scrollTo(0,0)}}else if(d.v){if(+d.v!==vi)swap(G,+d.v,ti)}else if(d.r){if(+d.r!==ti)swap(G,vi,+d.r)}else if(d.t){location.hash=d.t;scrollTo(0,0)}
  else if(d.y)flip(+d.y);else if(d.k){if(kind!==d.k){kind=d.k;list();rise()}}else if(d.w){if(way!==d.w){way=d.w;rules()}}});
 $('q').addEventListener('input',list);addEventListener('hashchange',tab);
 // 햅틱. 안드로이드는 진동, 아이폰은 버튼 위 스위치를 직접 누를 때 나는 기본 햅틱
